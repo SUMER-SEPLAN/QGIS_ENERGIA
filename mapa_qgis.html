@@ -17,7 +17,7 @@
             height: 100%;
             padding: 0;
             margin: 0;
-         } /* USAR NO NOVO PROJETO - INICIO */
+        } /* USAR NO NOVO PROJETO - INICIO */
         .leaflet-top {
         margin-top: 20px !important; /* empurra os botões para baixo */
         }/* USAR NO NOVO PROJETO - FIM */
@@ -189,13 +189,13 @@ map.options.minZoom = map.getZoom();
                         <td colspan="2"><strong>Município</strong><br />' + (feature.properties['Município'] !== null ? autolinker.link(String(feature.properties['Município']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2"><strong>Estado</strong><br />' + (feature.properties['Estado'] !== null ? autolinker.link(String(feature.properties['Estado']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>IDHM</strong><br />' + (feature.properties['IDHM'] !== null ? autolinker.link(String(feature.properties['IDHM']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>Alfabetizados</strong><br />' + (feature.properties['Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>Porcentagem de Alfabetizados</strong><br />' + (feature.properties['Porcentagem de Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Porcentagem de Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
@@ -208,21 +208,6 @@ map.options.minZoom = map.getZoom();
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>PIB Per Capita</strong><br />' + (feature.properties['PIB Per Capita'] !== null ? autolinker.link(String(feature.properties['PIB Per Capita']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Nascidos Vivos</strong><br />' + (feature.properties['Nascidos Vivos'] !== null ? autolinker.link(String(feature.properties['Nascidos Vivos']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Taxa Natalidade Mil hab</strong><br />' + (feature.properties['Taxa Natalidade Mil hab'] !== null ? autolinker.link(String(feature.properties['Taxa Natalidade Mil hab']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Obitos Informados</strong><br />' + (feature.properties['Obitos Informados'] !== null ? autolinker.link(String(feature.properties['Obitos Informados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Taxa Mortalidade</strong><br />' + (feature.properties['Taxa Mortalidade'] !== null ? autolinker.link(String(feature.properties['Taxa Mortalidade']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Crescimento Vegetativo</strong><br />' + (feature.properties['Crescimento Vegetativo'] !== null ? autolinker.link(String(feature.properties['Crescimento Vegetativo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -438,10 +423,13 @@ map.options.minZoom = map.getZoom();
                         <td colspan="2"><strong>Município</strong><br />' + (feature.properties['Município'] !== null ? autolinker.link(String(feature.properties['Município']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2"><strong>Alfabetizados</strong><br />' + (feature.properties['Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>IDHM</strong><br />' + (feature.properties['IDHM'] !== null ? autolinker.link(String(feature.properties['IDHM']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Alfabetizados</strong><br />' + (feature.properties['Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>Porcentagem de Alfabetizados</strong><br />' + (feature.properties['Porcentagem de Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Porcentagem de Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
@@ -454,21 +442,6 @@ map.options.minZoom = map.getZoom();
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>PIB Per Capita</strong><br />' + (feature.properties['PIB Per Capita'] !== null ? autolinker.link(String(feature.properties['PIB Per Capita']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Nascidos Vivos</strong><br />' + (feature.properties['Nascidos Vivos'] !== null ? autolinker.link(String(feature.properties['Nascidos Vivos']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Taxa Natalidade Mil hab</strong><br />' + (feature.properties['Taxa Natalidade Mil hab'] !== null ? autolinker.link(String(feature.properties['Taxa Natalidade Mil hab']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Obitos Informados</strong><br />' + (feature.properties['Obitos Informados'] !== null ? autolinker.link(String(feature.properties['Obitos Informados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Taxa Mortalidade</strong><br />' + (feature.properties['Taxa Mortalidade'] !== null ? autolinker.link(String(feature.properties['Taxa Mortalidade']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Crescimento Vegetativo</strong><br />' + (feature.properties['Crescimento Vegetativo'] !== null ? autolinker.link(String(feature.properties['Crescimento Vegetativo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -2692,13 +2665,13 @@ map.options.minZoom = map.getZoom();
             {label: '<img src="legend/OperaoHdrica_19.png" /> Operação - Hídrica', layer: layer_OperaoHdrica_19},
             {label: '<img src="legend/OperacaoSolar_18.png" /> Operacao - Solar', layer: layer_OperacaoSolar_18},]},
         {label: '<b>FEC, DEC e DGC</b>', collapsed: true, selectAllCheckbox: true, children: [
-             //USAR NO NOVO PROJETO - INICIO
+        //USAR NO NOVO PROJETO - INICIO
             {label: 'FEC limite anual', layer: layer_FEClimiteanual_17},
             {label: 'FEC apurado anual', layer: layer_FECapuradoanual_16},
             {label: 'DEC limite anual', layer: layer_DEClimiteanual_15},
             {label: 'DEC apurado anual', layer: layer_DECapuradoanual_14},
             {label: 'DGC', layer: layer_DGC_13},]},
-            //USAR NO NOVO PROJETO - FIM    
+            //USAR NO NOVO PROJETO - FIM        
         {label: '<b>Potencial eólico e solar</b>', collapsed: true, selectAllCheckbox: true, children: [
             {label: "Irradiação Solar (Anual inclinado 10° Wh/m².dia)", layer: layer_IrradiaoSolarAnualinclinado10Whmdia_12},
             {label: "Velocidade dos ventos (m/s) (100m)", layer: layer_Velocidadedosventosms100m_11},]},
