@@ -17,7 +17,7 @@
             height: 100%;
             padding: 0;
             margin: 0;
-        } /* USAR NO NOVO PROJETO - INICIO */
+         } /* USAR NO NOVO PROJETO - INICIO */
         .leaflet-top {
         margin-top: 20px !important; /* empurra os botões para baixo */
         }/* USAR NO NOVO PROJETO - FIM */
@@ -180,10 +180,49 @@ map.options.minZoom = map.getZoom();
         function pop_TerritriodeDesenvolvimento_2(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['NM_MUN'] !== null ? autolinker.link(String(feature.properties['NM_MUN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+    <td colspan="2"><strong style="font-size:1.3em;">' + (feature.properties['Territóri'] !== null ? autolinker.link(String(feature.properties['Territóri']).replace(/'/g, '\'').toLocaleString()) : '') + '</strong></td>\
+</tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Área KM²</strong><br />' + (feature.properties['Área KM²'] !== null ? autolinker.link(String(feature.properties['Área KM²']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Território de Desenvolvimento'] !== null ? autolinker.link(String(feature.properties['Território de Desenvolvimento']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>Município</strong><br />' + (feature.properties['Município'] !== null ? autolinker.link(String(feature.properties['Município']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Estado</strong><br />' + (feature.properties['Estado'] !== null ? autolinker.link(String(feature.properties['Estado']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Alfabetizados</strong><br />' + (feature.properties['Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Porcentagem de Alfabetizados</strong><br />' + (feature.properties['Porcentagem de Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Porcentagem de Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Densidade Demográfica</strong><br />' + (feature.properties['Densidade Demográfica'] !== null ? autolinker.link(String(feature.properties['Densidade Demográfica']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>PIB</strong><br />' + (feature.properties['PIB'] !== null ? autolinker.link(String(feature.properties['PIB']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>PIB Per Capita</strong><br />' + (feature.properties['PIB Per Capita'] !== null ? autolinker.link(String(feature.properties['PIB Per Capita']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Nascidos Vivos</strong><br />' + (feature.properties['Nascidos Vivos'] !== null ? autolinker.link(String(feature.properties['Nascidos Vivos']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Taxa Natalidade Mil hab</strong><br />' + (feature.properties['Taxa Natalidade Mil hab'] !== null ? autolinker.link(String(feature.properties['Taxa Natalidade Mil hab']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Obitos Informados</strong><br />' + (feature.properties['Obitos Informados'] !== null ? autolinker.link(String(feature.properties['Obitos Informados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Taxa Mortalidade</strong><br />' + (feature.properties['Taxa Mortalidade'] !== null ? autolinker.link(String(feature.properties['Taxa Mortalidade']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Crescimento Vegetativo</strong><br />' + (feature.properties['Crescimento Vegetativo'] !== null ? autolinker.link(String(feature.properties['Crescimento Vegetativo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -194,19 +233,19 @@ map.options.minZoom = map.getZoom();
         }
 
         function style_TerritriodeDesenvolvimento_2_0(feature) {
-            switch(String(feature.properties['Território de Desenvolvimento'])) {
+            switch(String(feature.properties['Territóri'])) {
                 case 'CARNAUBAIS':
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(128,172,156,0.7490196078431373)',
+                fillColor: 'rgba(128,172,156,0.75)',
                 interactive: true,
             }
                     break;
@@ -214,14 +253,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(208,172,108,0.7490196078431373)',
+                fillColor: 'rgba(208,172,108,0.75)',
                 interactive: true,
             }
                     break;
@@ -229,14 +268,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(152,204,236,0.7490196078431373)',
+                fillColor: 'rgba(152,204,236,0.75)',
                 interactive: true,
             }
                     break;
@@ -244,14 +283,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(216,204,116,0.7490196078431373)',
+                fillColor: 'rgba(216,204,116,0.75)',
                 interactive: true,
             }
                     break;
@@ -259,14 +298,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(248,188,76,0.7490196078431373)',
+                fillColor: 'rgba(248,188,76,0.75)',
                 interactive: true,
             }
                     break;
@@ -274,14 +313,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(170,196,210,0.7490196078431373)',
+                fillColor: 'rgba(176,196,212,0.75)',
                 interactive: true,
             }
                     break;
@@ -289,14 +328,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(232,220,140,0.7490196078431373)',
+                fillColor: 'rgba(232,220,140,0.75)',
                 interactive: true,
             }
                     break;
@@ -304,14 +343,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(120,140,204,0.7490196078431373)',
+                fillColor: 'rgba(120,140,204,0.75)',
                 interactive: true,
             }
                     break;
@@ -319,14 +358,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(160,156,204,0.7490196078431373)',
+                fillColor: 'rgba(160,156,204,0.75)',
                 interactive: true,
             }
                     break;
@@ -334,14 +373,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(232,188,252,0.7490196078431373)',
+                fillColor: 'rgba(232,188,252,0.75)',
                 interactive: true,
             }
                     break;
@@ -349,14 +388,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(255,252,188,0.7490196078431373)',
+                fillColor: 'rgba(255,252,188,0.75)',
                 interactive: true,
             }
                     break;
@@ -364,14 +403,14 @@ map.options.minZoom = map.getZoom();
                     return {
                 pane: 'pane_TerritriodeDesenvolvimento_2',
                 opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
+                color: 'rgba(35,35,35,0.75)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(192,188,196,0.7490196078431373)',
+                fillColor: 'rgba(192,188,196,0.75)',
                 interactive: true,
             }
                     break;
@@ -393,10 +432,43 @@ map.options.minZoom = map.getZoom();
         function pop_Municpios_3(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['CD_MUN'] !== null ? autolinker.link(String(feature.properties['CD_MUN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>Área KM²</strong><br />' + (feature.properties['Área KM²'] !== null ? autolinker.link(String(feature.properties['Área KM²']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['NM_MUN'] !== null ? autolinker.link(String(feature.properties['NM_MUN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>Município</strong><br />' + (feature.properties['Município'] !== null ? autolinker.link(String(feature.properties['Município']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Alfabetizados</strong><br />' + (feature.properties['Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Porcentagem de Alfabetizados</strong><br />' + (feature.properties['Porcentagem de Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Porcentagem de Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Densidade Demográfica</strong><br />' + (feature.properties['Densidade Demográfica'] !== null ? autolinker.link(String(feature.properties['Densidade Demográfica']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>PIB</strong><br />' + (feature.properties['PIB'] !== null ? autolinker.link(String(feature.properties['PIB']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>PIB Per Capita</strong><br />' + (feature.properties['PIB Per Capita'] !== null ? autolinker.link(String(feature.properties['PIB Per Capita']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Nascidos Vivos</strong><br />' + (feature.properties['Nascidos Vivos'] !== null ? autolinker.link(String(feature.properties['Nascidos Vivos']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Taxa Natalidade Mil hab</strong><br />' + (feature.properties['Taxa Natalidade Mil hab'] !== null ? autolinker.link(String(feature.properties['Taxa Natalidade Mil hab']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Obitos Informados</strong><br />' + (feature.properties['Obitos Informados'] !== null ? autolinker.link(String(feature.properties['Obitos Informados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Taxa Mortalidade</strong><br />' + (feature.properties['Taxa Mortalidade'] !== null ? autolinker.link(String(feature.properties['Taxa Mortalidade']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>Crescimento Vegetativo</strong><br />' + (feature.properties['Crescimento Vegetativo'] !== null ? autolinker.link(String(feature.properties['Crescimento Vegetativo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -2620,13 +2692,13 @@ map.options.minZoom = map.getZoom();
             {label: '<img src="legend/OperaoHdrica_19.png" /> Operação - Hídrica', layer: layer_OperaoHdrica_19},
             {label: '<img src="legend/OperacaoSolar_18.png" /> Operacao - Solar', layer: layer_OperacaoSolar_18},]},
         {label: '<b>FEC, DEC e DGC</b>', collapsed: true, selectAllCheckbox: true, children: [
-            //USAR NO NOVO PROJETO - INICIO
+             //USAR NO NOVO PROJETO - INICIO
             {label: 'FEC limite anual', layer: layer_FEClimiteanual_17},
             {label: 'FEC apurado anual', layer: layer_FECapuradoanual_16},
             {label: 'DEC limite anual', layer: layer_DEClimiteanual_15},
             {label: 'DEC apurado anual', layer: layer_DECapuradoanual_14},
             {label: 'DGC', layer: layer_DGC_13},]},
-            //USAR NO NOVO PROJETO - FIM
+            //USAR NO NOVO PROJETO - FIM    
         {label: '<b>Potencial eólico e solar</b>', collapsed: true, selectAllCheckbox: true, children: [
             {label: "Irradiação Solar (Anual inclinado 10° Wh/m².dia)", layer: layer_IrradiaoSolarAnualinclinado10Whmdia_12},
             {label: "Velocidade dos ventos (m/s) (100m)", layer: layer_Velocidadedosventosms100m_11},]},
@@ -2638,7 +2710,7 @@ map.options.minZoom = map.getZoom();
             {label: '<img src="legend/CorredorEcolgicoConfusesSerradaCapivaraPI_5.png" /> Corredor Ecológico - Confusões Serra da Capivara-PI', layer: layer_CorredorEcolgicoConfusesSerradaCapivaraPI_5},
             {label: '<img src="legend/readeaplicaodaLeidaMataAtlnticaPI_4.png" /> Área de aplicação da Lei da Mata Atlântica-PI', layer: layer_readeaplicaodaLeidaMataAtlnticaPI_4},
             {label: '<img src="legend/Municpios_3.png" /> Municípios', layer: layer_Municpios_3},
-            {label: 'Território de Desenvolvimento', layer: layer_TerritriodeDesenvolvimento_2},
+            {label: 'Território de Desenvolvimento', layer: layer_TerritriodeDesenvolvimento_2},//USAR NO NOVO PROJETO - linha unica
             {label: "OSM Standard", layer: layer_OSMStandard_1},
             {label: "Google Satellite", layer: layer_GoogleSatellite_0},]
         var lay = L.control.layers.tree(null, overlaysTree,{
