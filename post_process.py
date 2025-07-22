@@ -7,12 +7,8 @@ def modify_qgis_map_html(html_file_path, layers_to_defer):
     modified_content = content
     for layer_name in layers_to_defer:
         json_var_name = layer_name.replace('layer_', 'json_')
-        
-        # Corrigido: Duplique as chaves literais para a f-string
         pattern = rf"var ({re.escape(layer_name)}) = new L.geoJson\({re.escape(json_var_name)}, {{"
-        # Corrigido: Duplique as chaves literais para a f-string
         replacement = rf"var \1 = new L.geoJson(null, {{"
-        
         modified_content = re.sub(pattern, replacement, modified_content)
         print(f"Modificado: {layer_name}")
 
@@ -21,50 +17,51 @@ def modify_qgis_map_html(html_file_path, layers_to_defer):
 
 if __name__ == "__main__":
     html_file = "mapa_qgis.html"
-    
+
     all_data_layers = [
-        "data/TerritriodeDesenvolvimento_2.js",
+        "data/TerritriosdeDesenvolvimento_2.js",
         "data/Municpios_3.js",
         "data/readeaplicaodaLeidaMataAtlnticaPI_4.js",
         "data/CorredorEcolgicoConfusesSerradaCapivaraPI_5.js",
-        "data/UnidadesdeConservaoEstadualPI_6.js",
-        "data/UnidadesdeConservaoFederalPIICMBIO2023_7.js",
-        "data/ZonadeAmortecimentodasUCsPI3Km_8.js",
-        "data/LinhaImperial_9.js",
-        "data/reaLitgio_10.js",
-        "data/DGC_13.js",
-        "data/DECapuradoanual_14.js",
-        "data/DEClimiteanual_15.js",
-        "data/FECapuradoanual_16.js",
-        "data/FEClimiteanual_17.js",
-        "data/OperacaoSolar_18.js",
-        "data/OperaoHdrica_19.js",
-        "data/OperaoFssil_20.js",
-        "data/OperaoElica_21.js",
-        "data/OperaoBiomassa_22.js",
-        "data/ConstruonoiniciadaElica_23.js",
-        "data/ConstruonoiniciadaSolar_24.js",
-        "data/ConstruoSolar_25.js",
-        "data/EmpreendimentosInfraplanejado_26.js",
-        "data/Linhadetransmisso138kVplanejada_27.js",
-        "data/Linhadedistribuio138kVSimplificado_28.js",
-        "data/Linhadedistribuio345kVSimplificado_29.js",
-        "data/Linhadetransmisso69k_30.js",
-        "data/Linhadetransmisso138kV_31.js",
-        "data/Linhadetransmisso230kV_32.js",
-        "data/Linhadetransmisso500kV_33.js",
-        "data/SubestaesMdia_34.js",
-        "data/SubestaesAlta_35.js"
+        "data/TerrasIndgenas_6.js",
+        "data/UnidadesdeConservaoEstadualPI_7.js",
+        "data/UnidadesdeConservaoFederalPIICMBIO2023_8.js",
+        "data/ZonadeAmortecimentodasUCsPI3Km_9.js",
+        "data/LinhaImperial_10.js",
+        "data/reaLitgio_11.js",
+        "data/DGC_14.js",
+        "data/DECapuradoanual_15.js",
+        "data/DEClimiteanual_16.js",
+        "data/FECapuradoanual_17.js",
+        "data/FEClimiteanual_18.js",
+        "data/OperacaoSolar_19.js",
+        "data/OperaoHdrica_20.js",
+        "data/OperaoFssil_21.js",
+        "data/OperaoElica_22.js",
+        "data/OperaoBiomassa_23.js",
+        "data/ConstruonoiniciadaElica_24.js",
+        "data/ConstruonoiniciadaSolar_25.js",
+        "data/ConstruoSolar_26.js",
+        "data/EmpreendimentosInfraplanejado_27.js",
+        "data/Linhadetransmisso138kVplanejada_28.js",
+        "data/Linhadedistribuio138kVSimplificado_29.js",
+        "data/Linhadedistribuio345kVSimplificado_30.js",
+        "data/Linhadetransmisso69k_31.js",
+        "data/Linhadetransmisso138kV_32.js",
+        "data/Linhadetransmisso230kV_33.js",
+        "data/Linhadetransmisso500kV_34.js",
+        "data/SubestaesMdia_35.js",
+        "data/SubestaesAlta_36.js"
     ]
 
     initially_loaded_scripts = [
         "data/Municpios_3.js",
-        "data/LinhaImperial_9.js",
-        "data/reaLitgio_10.js",
-        "data/Linhadetransmisso69k_30.js",
-        "data/Linhadetransmisso138kV_31.js",
-        "data/Linhadetransmisso230kV_32.js",
-        "data/Linhadetransmisso500kV_33.js"
+        "data/LinhaImperial_10.js",
+        "data/reaLitgio_11.js",
+        "data/Linhadetransmisso69k_31.js",
+        "data/Linhadetransmisso138kV_32.js",
+        "data/Linhadetransmisso230kV_33.js",
+        "data/Linhadetransmisso500kV_34.js"
     ]
 
     initially_loaded_layers = set([
