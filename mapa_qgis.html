@@ -27,7 +27,6 @@
         margin-top: 20px !important; /* empurra os botões para baixo */
         }/* USAR NO NOVO PROJETO - FIM */
         </style>
-
         <title>MAPA GEOELÉTRICO DO PIAUÍ</title>
     </head>
     <body>
@@ -45,14 +44,14 @@
         <script src="js/labels.js"></script>
         <script src="js/leaflet.photon.js"></script>
         <script src="js/leaflet-measure.js"></script>
-
+        
         <script src="data/Municpios_2.js"></script>
         <script src="data/LinhaImperial_10.js"></script>
         <script src="data/reaLitgio_11.js"></script>
-        <script src="data/Linhadetransmisso69k_32.js"></script>
-        <script src="data/Linhadetransmisso138kV_33.js"></script>
-        <script src="data/Linhadetransmisso230kV_34.js"></script>
-        <script src="data/Linhadetransmisso500kV_35.js"></script>
+        <script src="data/Linhadetransmisso69k_36.js"></script>
+        <script src="data/Linhadetransmisso138kV_37.js"></script>
+        <script src="data/Linhadetransmisso230kV_38.js"></script>
+        <script src="data/Linhadetransmisso500kV_39.js"></script>
         <script>
         //USAR NO NOVO PROJETO - INICIO
         // Defina os bounds iniciais
@@ -2698,7 +2697,81 @@ ${feature.properties['Estimativa Potência Necessária'] !== null && feature.pro
             },
         });
         bounds_group.addLayer(layer_EmpreendimentosInfraplanejado_28);
-        function pop_Linhadetransmisso138kVplanejada_29(feature, layer) {
+        function pop_SubestaesAltaplanejadas_29(feature, layer) {
+    var popupContent = `
+        <div class="popup-container">
+            <div class="popup-title">
+                Informações da Camada
+            </div>
+            <div class="info-wrapper">
+${feature.properties['NOMELONGO'] !== null && feature.properties['NOMELONGO'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>NOMELONGO</label>
+                    <span>${feature.properties['NOMELONGO']}</span>
+                </div>` : ''}
+${feature.properties['val_tensaoprimario_kv'] !== null && feature.properties['val_tensaoprimario_kv'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>val_tensaoprimario_kv</label>
+                    <span>${feature.properties['val_tensaoprimario_kv']}</span>
+                </div>` : ''}
+${feature.properties['val_tensaosecundario_kv'] !== null && feature.properties['val_tensaosecundario_kv'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>val_tensaosecundario_kv</label>
+                    <span>${feature.properties['val_tensaosecundario_kv']}</span>
+                </div>` : ''}
+${feature.properties['val_tensaoterciario_kv'] !== null && feature.properties['val_tensaoterciario_kv'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>val_tensaoterciario_kv</label>
+                    <span>${feature.properties['val_tensaoterciario_kv']}</span>
+                </div>` : ''}
+${feature.properties['val_potencianominal_mva'] !== null && feature.properties['val_potencianominal_mva'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>val_potencianominal_mva</label>
+                    <span>${feature.properties['val_potencianominal_mva']}</span>
+                </div>` : ''}
+${feature.properties['nom_tipoderede'] !== null && feature.properties['nom_tipoderede'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>nom_tipoderede</label>
+                    <span>${feature.properties['nom_tipoderede']}</span>
+                </div>` : ''}
+            </div>
+        </div>
+    `;
+    layer.bindPopup(popupContent, {maxHeight: 400});
+}
+
+        function style_SubestaesAltaplanejadas_29_0() {
+            return {
+                pane: 'pane_SubestaesAltaplanejadas_29',
+        rotationAngle: 0.0,
+        rotationOrigin: 'center center',
+        icon: L.icon({
+            iconUrl: 'markers/SubestaesAltaplanejadas_29.svg',
+            iconSize: [15.2, 15.2]
+        }),
+                interactive: true,
+            }
+        }
+        map.createPane('pane_SubestaesAltaplanejadas_29');
+        map.getPane('pane_SubestaesAltaplanejadas_29').style.zIndex = 429;
+        map.getPane('pane_SubestaesAltaplanejadas_29').style['mix-blend-mode'] = 'normal';
+        var layer_SubestaesAltaplanejadas_29 = new L.geoJson(null, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_SubestaesAltaplanejadas_29',
+            layerName: 'layer_SubestaesAltaplanejadas_29',
+            pane: 'pane_SubestaesAltaplanejadas_29',
+            onEachFeature: pop_SubestaesAltaplanejadas_29,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.marker(latlng, style_SubestaesAltaplanejadas_29_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_SubestaesAltaplanejadas_29);
+        function pop_Linhadetransmisso138kVplanejada_30(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
@@ -2716,9 +2789,9 @@ ${feature.properties['id'] !== null && feature.properties['id'] !== '' ? `
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_Linhadetransmisso138kVplanejada_29_0() {
+        function style_Linhadetransmisso138kVplanejada_30_0() {
             return {
-                pane: 'pane_Linhadetransmisso138kVplanejada_29',
+                pane: 'pane_Linhadetransmisso138kVplanejada_30',
                 opacity: 1,
                 color: 'rgba(13,211,99,1.0)',
                 dashArray: '',
@@ -2729,20 +2802,182 @@ ${feature.properties['id'] !== null && feature.properties['id'] !== '' ? `
                 interactive: true,
             }
         }
-        map.createPane('pane_Linhadetransmisso138kVplanejada_29');
-        map.getPane('pane_Linhadetransmisso138kVplanejada_29').style.zIndex = 429;
-        map.getPane('pane_Linhadetransmisso138kVplanejada_29').style['mix-blend-mode'] = 'normal';
-        var layer_Linhadetransmisso138kVplanejada_29 = new L.geoJson(null, {
+        map.createPane('pane_Linhadetransmisso138kVplanejada_30');
+        map.getPane('pane_Linhadetransmisso138kVplanejada_30').style.zIndex = 430;
+        map.getPane('pane_Linhadetransmisso138kVplanejada_30').style['mix-blend-mode'] = 'normal';
+        var layer_Linhadetransmisso138kVplanejada_30 = new L.geoJson(null, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_Linhadetransmisso138kVplanejada_29',
-            layerName: 'layer_Linhadetransmisso138kVplanejada_29',
-            pane: 'pane_Linhadetransmisso138kVplanejada_29',
-            onEachFeature: pop_Linhadetransmisso138kVplanejada_29,
-            style: style_Linhadetransmisso138kVplanejada_29_0,
+            dataVar: 'json_Linhadetransmisso138kVplanejada_30',
+            layerName: 'layer_Linhadetransmisso138kVplanejada_30',
+            pane: 'pane_Linhadetransmisso138kVplanejada_30',
+            onEachFeature: pop_Linhadetransmisso138kVplanejada_30,
+            style: style_Linhadetransmisso138kVplanejada_30_0,
         });
-        bounds_group.addLayer(layer_Linhadetransmisso138kVplanejada_29);
-        function pop_Linhadedistribuio138kVSimplificado_30(feature, layer) {
+        bounds_group.addLayer(layer_Linhadetransmisso138kVplanejada_30);
+        function pop_Linhadetransmisso230kVplanejadas_31(feature, layer) {
+    var popupContent = `
+        <div class="popup-container">
+            <div class="popup-title">
+                Informações da Camada
+            </div>
+            <div class="info-wrapper">
+${feature.properties['NOMELONGO'] !== null && feature.properties['NOMELONGO'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>NOMELONGO</label>
+                    <span>${feature.properties['NOMELONGO']}</span>
+                </div>` : ''}
+${feature.properties['NOMEREDE'] !== null && feature.properties['NOMEREDE'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>NOMEREDE</label>
+                    <span>${feature.properties['NOMEREDE']}</span>
+                </div>` : ''}
+${feature.properties['VN'] !== null && feature.properties['VN'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>VN</label>
+                    <span>${feature.properties['VN']}</span>
+                </div>` : ''}
+            </div>
+        </div>
+    `;
+    layer.bindPopup(popupContent, {maxHeight: 400});
+}
+
+        function style_Linhadetransmisso230kVplanejadas_31_0() {
+            return {
+                pane: 'pane_Linhadetransmisso230kVplanejadas_31',
+                opacity: 1,
+                color: 'rgba(218,17,235,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Linhadetransmisso230kVplanejadas_31');
+        map.getPane('pane_Linhadetransmisso230kVplanejadas_31').style.zIndex = 431;
+        map.getPane('pane_Linhadetransmisso230kVplanejadas_31').style['mix-blend-mode'] = 'normal';
+        var layer_Linhadetransmisso230kVplanejadas_31 = new L.geoJson(null, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Linhadetransmisso230kVplanejadas_31',
+            layerName: 'layer_Linhadetransmisso230kVplanejadas_31',
+            pane: 'pane_Linhadetransmisso230kVplanejadas_31',
+            onEachFeature: pop_Linhadetransmisso230kVplanejadas_31,
+            style: style_Linhadetransmisso230kVplanejadas_31_0,
+        });
+        bounds_group.addLayer(layer_Linhadetransmisso230kVplanejadas_31);
+        function pop_Linhadetransmisso500kVplanejadas_32(feature, layer) {
+    var popupContent = `
+        <div class="popup-container">
+            <div class="popup-title">
+                Informações da Camada
+            </div>
+            <div class="info-wrapper">
+${feature.properties['NOMELONGO'] !== null && feature.properties['NOMELONGO'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>NOMELONGO</label>
+                    <span>${feature.properties['NOMELONGO']}</span>
+                </div>` : ''}
+${feature.properties['NOMEREDE'] !== null && feature.properties['NOMEREDE'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>NOMEREDE</label>
+                    <span>${feature.properties['NOMEREDE']}</span>
+                </div>` : ''}
+${feature.properties['VN'] !== null && feature.properties['VN'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>VN</label>
+                    <span>${feature.properties['VN']}</span>
+                </div>` : ''}
+            </div>
+        </div>
+    `;
+    layer.bindPopup(popupContent, {maxHeight: 400});
+}
+
+        function style_Linhadetransmisso500kVplanejadas_32_0() {
+            return {
+                pane: 'pane_Linhadetransmisso500kVplanejadas_32',
+                opacity: 1,
+                color: 'rgba(148,102,200,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Linhadetransmisso500kVplanejadas_32');
+        map.getPane('pane_Linhadetransmisso500kVplanejadas_32').style.zIndex = 432;
+        map.getPane('pane_Linhadetransmisso500kVplanejadas_32').style['mix-blend-mode'] = 'normal';
+        var layer_Linhadetransmisso500kVplanejadas_32 = new L.geoJson(null, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Linhadetransmisso500kVplanejadas_32',
+            layerName: 'layer_Linhadetransmisso500kVplanejadas_32',
+            pane: 'pane_Linhadetransmisso500kVplanejadas_32',
+            onEachFeature: pop_Linhadetransmisso500kVplanejadas_32,
+            style: style_Linhadetransmisso500kVplanejadas_32_0,
+        });
+        bounds_group.addLayer(layer_Linhadetransmisso500kVplanejadas_32);
+        function pop_LinhaCorrenteContnua800kVplanejadas_33(feature, layer) {
+    var popupContent = `
+        <div class="popup-container">
+            <div class="popup-title">
+                Informações da Camada
+            </div>
+            <div class="info-wrapper">
+${feature.properties['NOMELONGO'] !== null && feature.properties['NOMELONGO'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>NOMELONGO</label>
+                    <span>${feature.properties['NOMELONGO']}</span>
+                </div>` : ''}
+${feature.properties['NOMEREDE'] !== null && feature.properties['NOMEREDE'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>NOMEREDE</label>
+                    <span>${feature.properties['NOMEREDE']}</span>
+                </div>` : ''}
+${feature.properties['VN'] !== null && feature.properties['VN'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>VN</label>
+                    <span>${feature.properties['VN']}</span>
+                </div>` : ''}
+            </div>
+        </div>
+    `;
+    layer.bindPopup(popupContent, {maxHeight: 400});
+}
+
+        function style_LinhaCorrenteContnua800kVplanejadas_33_0() {
+            return {
+                pane: 'pane_LinhaCorrenteContnua800kVplanejadas_33',
+                opacity: 1,
+                color: 'rgba(74,180,211,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_LinhaCorrenteContnua800kVplanejadas_33');
+        map.getPane('pane_LinhaCorrenteContnua800kVplanejadas_33').style.zIndex = 433;
+        map.getPane('pane_LinhaCorrenteContnua800kVplanejadas_33').style['mix-blend-mode'] = 'normal';
+        var layer_LinhaCorrenteContnua800kVplanejadas_33 = new L.geoJson(null, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_LinhaCorrenteContnua800kVplanejadas_33',
+            layerName: 'layer_LinhaCorrenteContnua800kVplanejadas_33',
+            pane: 'pane_LinhaCorrenteContnua800kVplanejadas_33',
+            onEachFeature: pop_LinhaCorrenteContnua800kVplanejadas_33,
+            style: style_LinhaCorrenteContnua800kVplanejadas_33_0,
+        });
+        bounds_group.addLayer(layer_LinhaCorrenteContnua800kVplanejadas_33);
+        function pop_Linhadedistribuio138kVSimplificado_34(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
@@ -2765,9 +3000,9 @@ ${feature.properties['DESCR'] !== null && feature.properties['DESCR'] !== '' ? `
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_Linhadedistribuio138kVSimplificado_30_0() {
+        function style_Linhadedistribuio138kVSimplificado_34_0() {
             return {
-                pane: 'pane_Linhadedistribuio138kVSimplificado_30',
+                pane: 'pane_Linhadedistribuio138kVSimplificado_34',
                 opacity: 1,
                 color: 'rgba(92,205,223,1.0)',
                 dashArray: '',
@@ -2778,20 +3013,20 @@ ${feature.properties['DESCR'] !== null && feature.properties['DESCR'] !== '' ? `
                 interactive: true,
             }
         }
-        map.createPane('pane_Linhadedistribuio138kVSimplificado_30');
-        map.getPane('pane_Linhadedistribuio138kVSimplificado_30').style.zIndex = 430;
-        map.getPane('pane_Linhadedistribuio138kVSimplificado_30').style['mix-blend-mode'] = 'normal';
-        var layer_Linhadedistribuio138kVSimplificado_30 = new L.geoJson(null, {
+        map.createPane('pane_Linhadedistribuio138kVSimplificado_34');
+        map.getPane('pane_Linhadedistribuio138kVSimplificado_34').style.zIndex = 434;
+        map.getPane('pane_Linhadedistribuio138kVSimplificado_34').style['mix-blend-mode'] = 'normal';
+        var layer_Linhadedistribuio138kVSimplificado_34 = new L.geoJson(null, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_Linhadedistribuio138kVSimplificado_30',
-            layerName: 'layer_Linhadedistribuio138kVSimplificado_30',
-            pane: 'pane_Linhadedistribuio138kVSimplificado_30',
-            onEachFeature: pop_Linhadedistribuio138kVSimplificado_30,
-            style: style_Linhadedistribuio138kVSimplificado_30_0,
+            dataVar: 'json_Linhadedistribuio138kVSimplificado_34',
+            layerName: 'layer_Linhadedistribuio138kVSimplificado_34',
+            pane: 'pane_Linhadedistribuio138kVSimplificado_34',
+            onEachFeature: pop_Linhadedistribuio138kVSimplificado_34,
+            style: style_Linhadedistribuio138kVSimplificado_34_0,
         });
-        bounds_group.addLayer(layer_Linhadedistribuio138kVSimplificado_30);
-        function pop_Linhadedistribuio345kVSimplificado_31(feature, layer) {
+        bounds_group.addLayer(layer_Linhadedistribuio138kVSimplificado_34);
+        function pop_Linhadedistribuio345kVSimplificado_35(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
@@ -2814,9 +3049,9 @@ ${feature.properties['DESCR'] !== null && feature.properties['DESCR'] !== '' ? `
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_Linhadedistribuio345kVSimplificado_31_0() {
+        function style_Linhadedistribuio345kVSimplificado_35_0() {
             return {
-                pane: 'pane_Linhadedistribuio345kVSimplificado_31',
+                pane: 'pane_Linhadedistribuio345kVSimplificado_35',
                 opacity: 1,
                 color: 'rgba(3,78,162,1.0)',
                 dashArray: '',
@@ -2827,20 +3062,20 @@ ${feature.properties['DESCR'] !== null && feature.properties['DESCR'] !== '' ? `
                 interactive: true,
             }
         }
-        map.createPane('pane_Linhadedistribuio345kVSimplificado_31');
-        map.getPane('pane_Linhadedistribuio345kVSimplificado_31').style.zIndex = 431;
-        map.getPane('pane_Linhadedistribuio345kVSimplificado_31').style['mix-blend-mode'] = 'normal';
-        var layer_Linhadedistribuio345kVSimplificado_31 = new L.geoJson(null, {
+        map.createPane('pane_Linhadedistribuio345kVSimplificado_35');
+        map.getPane('pane_Linhadedistribuio345kVSimplificado_35').style.zIndex = 435;
+        map.getPane('pane_Linhadedistribuio345kVSimplificado_35').style['mix-blend-mode'] = 'normal';
+        var layer_Linhadedistribuio345kVSimplificado_35 = new L.geoJson(null, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_Linhadedistribuio345kVSimplificado_31',
-            layerName: 'layer_Linhadedistribuio345kVSimplificado_31',
-            pane: 'pane_Linhadedistribuio345kVSimplificado_31',
-            onEachFeature: pop_Linhadedistribuio345kVSimplificado_31,
-            style: style_Linhadedistribuio345kVSimplificado_31_0,
+            dataVar: 'json_Linhadedistribuio345kVSimplificado_35',
+            layerName: 'layer_Linhadedistribuio345kVSimplificado_35',
+            pane: 'pane_Linhadedistribuio345kVSimplificado_35',
+            onEachFeature: pop_Linhadedistribuio345kVSimplificado_35,
+            style: style_Linhadedistribuio345kVSimplificado_35_0,
         });
-        bounds_group.addLayer(layer_Linhadedistribuio345kVSimplificado_31);
-        function pop_Linhadetransmisso69k_32(feature, layer) {
+        bounds_group.addLayer(layer_Linhadedistribuio345kVSimplificado_35);
+        function pop_Linhadetransmisso69k_36(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
@@ -2878,11 +3113,11 @@ ${feature.properties['Voltagem'] !== null && feature.properties['Voltagem'] !== 
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_Linhadetransmisso69k_32_0() {
+        function style_Linhadetransmisso69k_36_0() {
             return {
-                pane: 'pane_Linhadetransmisso69k_32',
+                pane: 'pane_Linhadetransmisso69k_36',
                 opacity: 1,
-                color: 'rgba(232,53,135,1.0)',
+                color: 'rgba(189,103,185,1.0)',
                 dashArray: '',
                 lineCap: 'square',
                 lineJoin: 'bevel',
@@ -2891,21 +3126,21 @@ ${feature.properties['Voltagem'] !== null && feature.properties['Voltagem'] !== 
                 interactive: true,
             }
         }
-        map.createPane('pane_Linhadetransmisso69k_32');
-        map.getPane('pane_Linhadetransmisso69k_32').style.zIndex = 432;
-        map.getPane('pane_Linhadetransmisso69k_32').style['mix-blend-mode'] = 'normal';
-        var layer_Linhadetransmisso69k_32 = new L.geoJson(json_Linhadetransmisso69k_32, {
+        map.createPane('pane_Linhadetransmisso69k_36');
+        map.getPane('pane_Linhadetransmisso69k_36').style.zIndex = 436;
+        map.getPane('pane_Linhadetransmisso69k_36').style['mix-blend-mode'] = 'normal';
+        var layer_Linhadetransmisso69k_36 = new L.geoJson(json_Linhadetransmisso69k_36, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_Linhadetransmisso69k_32',
-            layerName: 'layer_Linhadetransmisso69k_32',
-            pane: 'pane_Linhadetransmisso69k_32',
-            onEachFeature: pop_Linhadetransmisso69k_32,
-            style: style_Linhadetransmisso69k_32_0,
+            dataVar: 'json_Linhadetransmisso69k_36',
+            layerName: 'layer_Linhadetransmisso69k_36',
+            pane: 'pane_Linhadetransmisso69k_36',
+            onEachFeature: pop_Linhadetransmisso69k_36,
+            style: style_Linhadetransmisso69k_36_0,
         });
-        bounds_group.addLayer(layer_Linhadetransmisso69k_32);
-        map.addLayer(layer_Linhadetransmisso69k_32);
-        function pop_Linhadetransmisso138kV_33(feature, layer) {
+        bounds_group.addLayer(layer_Linhadetransmisso69k_36);
+        map.addLayer(layer_Linhadetransmisso69k_36);
+        function pop_Linhadetransmisso138kV_37(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
@@ -2943,9 +3178,9 @@ ${feature.properties['Voltagem'] !== null && feature.properties['Voltagem'] !== 
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_Linhadetransmisso138kV_33_0() {
+        function style_Linhadetransmisso138kV_37_0() {
             return {
-                pane: 'pane_Linhadetransmisso138kV_33',
+                pane: 'pane_Linhadetransmisso138kV_37',
                 opacity: 1,
                 color: 'rgba(237,237,30,1.0)',
                 dashArray: '',
@@ -2956,21 +3191,21 @@ ${feature.properties['Voltagem'] !== null && feature.properties['Voltagem'] !== 
                 interactive: true,
             }
         }
-        map.createPane('pane_Linhadetransmisso138kV_33');
-        map.getPane('pane_Linhadetransmisso138kV_33').style.zIndex = 433;
-        map.getPane('pane_Linhadetransmisso138kV_33').style['mix-blend-mode'] = 'normal';
-        var layer_Linhadetransmisso138kV_33 = new L.geoJson(json_Linhadetransmisso138kV_33, {
+        map.createPane('pane_Linhadetransmisso138kV_37');
+        map.getPane('pane_Linhadetransmisso138kV_37').style.zIndex = 437;
+        map.getPane('pane_Linhadetransmisso138kV_37').style['mix-blend-mode'] = 'normal';
+        var layer_Linhadetransmisso138kV_37 = new L.geoJson(json_Linhadetransmisso138kV_37, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_Linhadetransmisso138kV_33',
-            layerName: 'layer_Linhadetransmisso138kV_33',
-            pane: 'pane_Linhadetransmisso138kV_33',
-            onEachFeature: pop_Linhadetransmisso138kV_33,
-            style: style_Linhadetransmisso138kV_33_0,
+            dataVar: 'json_Linhadetransmisso138kV_37',
+            layerName: 'layer_Linhadetransmisso138kV_37',
+            pane: 'pane_Linhadetransmisso138kV_37',
+            onEachFeature: pop_Linhadetransmisso138kV_37,
+            style: style_Linhadetransmisso138kV_37_0,
         });
-        bounds_group.addLayer(layer_Linhadetransmisso138kV_33);
-        map.addLayer(layer_Linhadetransmisso138kV_33);
-        function pop_Linhadetransmisso230kV_34(feature, layer) {
+        bounds_group.addLayer(layer_Linhadetransmisso138kV_37);
+        map.addLayer(layer_Linhadetransmisso138kV_37);
+        function pop_Linhadetransmisso230kV_38(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
@@ -2998,9 +3233,9 @@ ${feature.properties['VN'] !== null && feature.properties['VN'] !== '' ? `
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_Linhadetransmisso230kV_34_0() {
+        function style_Linhadetransmisso230kV_38_0() {
             return {
-                pane: 'pane_Linhadetransmisso230kV_34',
+                pane: 'pane_Linhadetransmisso230kV_38',
                 opacity: 1,
                 color: 'rgba(125,206,129,1.0)',
                 dashArray: '',
@@ -3011,21 +3246,21 @@ ${feature.properties['VN'] !== null && feature.properties['VN'] !== '' ? `
                 interactive: true,
             }
         }
-        map.createPane('pane_Linhadetransmisso230kV_34');
-        map.getPane('pane_Linhadetransmisso230kV_34').style.zIndex = 434;
-        map.getPane('pane_Linhadetransmisso230kV_34').style['mix-blend-mode'] = 'normal';
-        var layer_Linhadetransmisso230kV_34 = new L.geoJson(json_Linhadetransmisso230kV_34, {
+        map.createPane('pane_Linhadetransmisso230kV_38');
+        map.getPane('pane_Linhadetransmisso230kV_38').style.zIndex = 438;
+        map.getPane('pane_Linhadetransmisso230kV_38').style['mix-blend-mode'] = 'normal';
+        var layer_Linhadetransmisso230kV_38 = new L.geoJson(json_Linhadetransmisso230kV_38, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_Linhadetransmisso230kV_34',
-            layerName: 'layer_Linhadetransmisso230kV_34',
-            pane: 'pane_Linhadetransmisso230kV_34',
-            onEachFeature: pop_Linhadetransmisso230kV_34,
-            style: style_Linhadetransmisso230kV_34_0,
+            dataVar: 'json_Linhadetransmisso230kV_38',
+            layerName: 'layer_Linhadetransmisso230kV_38',
+            pane: 'pane_Linhadetransmisso230kV_38',
+            onEachFeature: pop_Linhadetransmisso230kV_38,
+            style: style_Linhadetransmisso230kV_38_0,
         });
-        bounds_group.addLayer(layer_Linhadetransmisso230kV_34);
-        map.addLayer(layer_Linhadetransmisso230kV_34);
-        function pop_Linhadetransmisso500kV_35(feature, layer) {
+        bounds_group.addLayer(layer_Linhadetransmisso230kV_38);
+        map.addLayer(layer_Linhadetransmisso230kV_38);
+        function pop_Linhadetransmisso500kV_39(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
@@ -3053,9 +3288,9 @@ ${feature.properties['VN'] !== null && feature.properties['VN'] !== '' ? `
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_Linhadetransmisso500kV_35_0() {
+        function style_Linhadetransmisso500kV_39_0() {
             return {
-                pane: 'pane_Linhadetransmisso500kV_35',
+                pane: 'pane_Linhadetransmisso500kV_39',
                 opacity: 1,
                 color: 'rgba(202,51,94,1.0)',
                 dashArray: '',
@@ -3066,21 +3301,21 @@ ${feature.properties['VN'] !== null && feature.properties['VN'] !== '' ? `
                 interactive: true,
             }
         }
-        map.createPane('pane_Linhadetransmisso500kV_35');
-        map.getPane('pane_Linhadetransmisso500kV_35').style.zIndex = 435;
-        map.getPane('pane_Linhadetransmisso500kV_35').style['mix-blend-mode'] = 'normal';
-        var layer_Linhadetransmisso500kV_35 = new L.geoJson(json_Linhadetransmisso500kV_35, {
+        map.createPane('pane_Linhadetransmisso500kV_39');
+        map.getPane('pane_Linhadetransmisso500kV_39').style.zIndex = 439;
+        map.getPane('pane_Linhadetransmisso500kV_39').style['mix-blend-mode'] = 'normal';
+        var layer_Linhadetransmisso500kV_39 = new L.geoJson(json_Linhadetransmisso500kV_39, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_Linhadetransmisso500kV_35',
-            layerName: 'layer_Linhadetransmisso500kV_35',
-            pane: 'pane_Linhadetransmisso500kV_35',
-            onEachFeature: pop_Linhadetransmisso500kV_35,
-            style: style_Linhadetransmisso500kV_35_0,
+            dataVar: 'json_Linhadetransmisso500kV_39',
+            layerName: 'layer_Linhadetransmisso500kV_39',
+            pane: 'pane_Linhadetransmisso500kV_39',
+            onEachFeature: pop_Linhadetransmisso500kV_39,
+            style: style_Linhadetransmisso500kV_39_0,
         });
-        bounds_group.addLayer(layer_Linhadetransmisso500kV_35);
-        map.addLayer(layer_Linhadetransmisso500kV_35);
-        function pop_SubestacoesMdia_36(feature, layer) {
+        bounds_group.addLayer(layer_Linhadetransmisso500kV_39);
+        map.addLayer(layer_Linhadetransmisso500kV_39);
+        function pop_SubestacoesMdia_40(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
@@ -3158,42 +3393,38 @@ ${feature.properties['OBSERVACAO'] !== null && feature.properties['OBSERVACAO'] 
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_SubestacoesMdia_36_0() {
+        function style_SubestacoesMdia_40_0() {
             return {
-                pane: 'pane_SubestacoesMdia_36',
-                radius: 4.0,
-                opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1,
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(145,82,45,1.0)',
+                pane: 'pane_SubestacoesMdia_40',
+        rotationAngle: 0.0,
+        rotationOrigin: 'center center',
+        icon: L.icon({
+            iconUrl: 'markers/SubestacoesMdia_40.svg',
+            iconSize: [15.2, 15.2]
+        }),
                 interactive: true,
             }
         }
-        map.createPane('pane_SubestacoesMdia_36');
-        map.getPane('pane_SubestacoesMdia_36').style.zIndex = 436;
-        map.getPane('pane_SubestacoesMdia_36').style['mix-blend-mode'] = 'normal';
-        var layer_SubestacoesMdia_36 = new L.geoJson(null, {
+        map.createPane('pane_SubestacoesMdia_40');
+        map.getPane('pane_SubestacoesMdia_40').style.zIndex = 440;
+        map.getPane('pane_SubestacoesMdia_40').style['mix-blend-mode'] = 'normal';
+        var layer_SubestacoesMdia_40 = new L.geoJson(null, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_SubestacoesMdia_36',
-            layerName: 'layer_SubestacoesMdia_36',
-            pane: 'pane_SubestacoesMdia_36',
-            onEachFeature: pop_SubestacoesMdia_36,
+            dataVar: 'json_SubestacoesMdia_40',
+            layerName: 'layer_SubestacoesMdia_40',
+            pane: 'pane_SubestacoesMdia_40',
+            onEachFeature: pop_SubestacoesMdia_40,
             pointToLayer: function (feature, latlng) {
                 var context = {
                     feature: feature,
                     variables: {}
                 };
-                return L.circleMarker(latlng, style_SubestacoesMdia_36_0(feature));
+                return L.marker(latlng, style_SubestacoesMdia_40_0(feature));
             },
         });
-        bounds_group.addLayer(layer_SubestacoesMdia_36);
-        function pop_SubestaesAlta_37(feature, layer) {
+        bounds_group.addLayer(layer_SubestacoesMdia_40);
+        function pop_SubestacoesAlta_41(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
@@ -3205,30 +3436,30 @@ ${feature.properties['NOMELONGO'] !== null && feature.properties['NOMELONGO'] !=
                     <label>NOMELONGO</label>
                     <span>${feature.properties['NOMELONGO']}</span>
                 </div>` : ''}
-${feature.properties['val_tensaoprimario_kv'] !== null && feature.properties['val_tensaoprimario_kv'] !== '' ? `
+${feature.properties['CAPACIDADE_TRANSFORMACAO_val_tensaoprimario_kv'] !== null && feature.properties['CAPACIDADE_TRANSFORMACAO_val_tensaoprimario_kv'] !== '' ? `
                 <div class="info-block full-width">
-                    <label>val_tensaoprimario_kv</label>
-                    <span>${feature.properties['val_tensaoprimario_kv']}</span>
+                    <label>CAPACIDADE_TRANSFORMACAO_val_tensaoprimario_kv</label>
+                    <span>${feature.properties['CAPACIDADE_TRANSFORMACAO_val_tensaoprimario_kv']}</span>
                 </div>` : ''}
-${feature.properties['val_tensaosecundario_kv'] !== null && feature.properties['val_tensaosecundario_kv'] !== '' ? `
+${feature.properties['CAPACIDADE_TRANSFORMACAO_val_tensaosecundario_kv'] !== null && feature.properties['CAPACIDADE_TRANSFORMACAO_val_tensaosecundario_kv'] !== '' ? `
                 <div class="info-block full-width">
-                    <label>val_tensaosecundario_kv</label>
-                    <span>${feature.properties['val_tensaosecundario_kv']}</span>
+                    <label>CAPACIDADE_TRANSFORMACAO_val_tensaosecundario_kv</label>
+                    <span>${feature.properties['CAPACIDADE_TRANSFORMACAO_val_tensaosecundario_kv']}</span>
                 </div>` : ''}
-${feature.properties['val_tensaoterciario_kv'] !== null && feature.properties['val_tensaoterciario_kv'] !== '' ? `
+${feature.properties['CAPACIDADE_TRANSFORMACAO_val_tensaoterciario_kv'] !== null && feature.properties['CAPACIDADE_TRANSFORMACAO_val_tensaoterciario_kv'] !== '' ? `
                 <div class="info-block full-width">
-                    <label>val_tensaoterciario_kv</label>
-                    <span>${feature.properties['val_tensaoterciario_kv']}</span>
+                    <label>CAPACIDADE_TRANSFORMACAO_val_tensaoterciario_kv</label>
+                    <span>${feature.properties['CAPACIDADE_TRANSFORMACAO_val_tensaoterciario_kv']}</span>
                 </div>` : ''}
-${feature.properties['val_potencianominal_mva'] !== null && feature.properties['val_potencianominal_mva'] !== '' ? `
+${feature.properties['CAPACIDADE_TRANSFORMACAO_val_potencianominal_mva'] !== null && feature.properties['CAPACIDADE_TRANSFORMACAO_val_potencianominal_mva'] !== '' ? `
                 <div class="info-block full-width">
-                    <label>val_potencianominal_mva</label>
-                    <span>${feature.properties['val_potencianominal_mva']}</span>
+                    <label>CAPACIDADE_TRANSFORMACAO_val_potencianominal_mva</label>
+                    <span>${feature.properties['CAPACIDADE_TRANSFORMACAO_val_potencianominal_mva']}</span>
                 </div>` : ''}
-${feature.properties['nom_tipoderede'] !== null && feature.properties['nom_tipoderede'] !== '' ? `
+${feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede'] !== null && feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede'] !== '' ? `
                 <div class="info-block full-width">
-                    <label>nom_tipoderede</label>
-                    <span>${feature.properties['nom_tipoderede']}</span>
+                    <label>CAPACIDADE_TRANSFORMACAO_nom_tipoderede</label>
+                    <span>${feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede']}</span>
                 </div>` : ''}
             </div>
         </div>
@@ -3236,54 +3467,54 @@ ${feature.properties['nom_tipoderede'] !== null && feature.properties['nom_tipod
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_SubestaesAlta_37_0() {
+        function style_SubestacoesAlta_41_0() {
             return {
-                pane: 'pane_SubestaesAlta_37',
-                radius: 8.0,
-                opacity: 1,
-                color: 'rgba(0,0,0,1.0)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 2.0,
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(255,255,255,1.0)',
+                pane: 'pane_SubestacoesAlta_41',
+        rotationAngle: 0.0,
+        rotationOrigin: 'center center',
+        icon: L.icon({
+            iconUrl: 'markers/SubestacoesAlta_41.svg',
+            iconSize: [15.2, 15.2]
+        }),
                 interactive: true,
             }
         }
-        map.createPane('pane_SubestaesAlta_37');
-        map.getPane('pane_SubestaesAlta_37').style.zIndex = 437;
-        map.getPane('pane_SubestaesAlta_37').style['mix-blend-mode'] = 'normal';
-        var layer_SubestaesAlta_37 = new L.geoJson(null, {
+        map.createPane('pane_SubestacoesAlta_41');
+        map.getPane('pane_SubestacoesAlta_41').style.zIndex = 441;
+        map.getPane('pane_SubestacoesAlta_41').style['mix-blend-mode'] = 'normal';
+        var layer_SubestacoesAlta_41 = new L.geoJson(null, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_SubestaesAlta_37',
-            layerName: 'layer_SubestaesAlta_37',
-            pane: 'pane_SubestaesAlta_37',
-            onEachFeature: pop_SubestaesAlta_37,
+            dataVar: 'json_SubestacoesAlta_41',
+            layerName: 'layer_SubestacoesAlta_41',
+            pane: 'pane_SubestacoesAlta_41',
+            onEachFeature: pop_SubestacoesAlta_41,
             pointToLayer: function (feature, latlng) {
                 var context = {
                     feature: feature,
                     variables: {}
                 };
-                return L.circleMarker(latlng, style_SubestaesAlta_37_0(feature));
+                return L.marker(latlng, style_SubestacoesAlta_41_0(feature));
             },
         });
-        bounds_group.addLayer(layer_SubestaesAlta_37);
+        bounds_group.addLayer(layer_SubestacoesAlta_41);
         var overlaysTree = [
         {label: '<b>Subestações</b>', collapsed: true, selectAllCheckbox: true, children: [
-            {label: '<img src="legend/SubestaesAlta_37.png" /> Subestações (Alta)', layer: layer_SubestaesAlta_37},
-            {label: '<img src="legend/SubestacoesMdia_36.png" /> Subestacoes (Média)', layer: layer_SubestacoesMdia_36},]},
+            {label: '<img src="legend/SubestacoesAlta_41.png" /> Subestacoes (Alta)', layer: layer_SubestacoesAlta_41},
+            {label: '<img src="legend/SubestacoesMdia_40.png" /> Subestacoes (Média)', layer: layer_SubestacoesMdia_40},]},
         {label: '<b>Linhas de transmissão e distribuição</b>', collapsed: true, selectAllCheckbox: true, children: [
-            {label: '<img src="legend/Linhadetransmisso500kV_35.png" /> Linha de transmissão 500kV', layer: layer_Linhadetransmisso500kV_35},
-            {label: '<img src="legend/Linhadetransmisso230kV_34.png" /> Linha de transmissão 230kV', layer: layer_Linhadetransmisso230kV_34},
-            {label: '<img src="legend/Linhadetransmisso138kV_33.png" /> Linha de transmissão 138kV', layer: layer_Linhadetransmisso138kV_33},
-            {label: '<img src="legend/Linhadetransmisso69k_32.png" /> Linha de transmissão 69k', layer: layer_Linhadetransmisso69k_32},
-            {label: '<img src="legend/Linhadedistribuio345kVSimplificado_31.png" /> Linha de distribuição 34,5kV Simplificado', layer: layer_Linhadedistribuio345kVSimplificado_31},
-            {label: '<img src="legend/Linhadedistribuio138kVSimplificado_30.png" /> Linha de distribuição 13,8kV Simplificado', layer: layer_Linhadedistribuio138kVSimplificado_30},]},
+            {label: '<img src="legend/Linhadetransmisso500kV_39.png" /> Linha de transmissão 500kV', layer: layer_Linhadetransmisso500kV_39},
+            {label: '<img src="legend/Linhadetransmisso230kV_38.png" /> Linha de transmissão 230kV', layer: layer_Linhadetransmisso230kV_38},
+            {label: '<img src="legend/Linhadetransmisso138kV_37.png" /> Linha de transmissão 138kV', layer: layer_Linhadetransmisso138kV_37},
+            {label: '<img src="legend/Linhadetransmisso69k_36.png" /> Linha de transmissão 69k', layer: layer_Linhadetransmisso69k_36},
+            {label: '<img src="legend/Linhadedistribuio345kVSimplificado_35.png" /> Linha de distribuição 34,5kV Simplificado', layer: layer_Linhadedistribuio345kVSimplificado_35},
+            {label: '<img src="legend/Linhadedistribuio138kVSimplificado_34.png" /> Linha de distribuição 13,8kV Simplificado', layer: layer_Linhadedistribuio138kVSimplificado_34},]},
         {label: '<b>Empreendimentos de Infraestrutura planejados</b>', collapsed: true, selectAllCheckbox: true, children: [
-            {label: '<img src="legend/Linhadetransmisso138kVplanejada_29.png" /> Linha de transmissão 138kV (planejada)', layer: layer_Linhadetransmisso138kVplanejada_29},
+            {label: '<img src="legend/LinhaCorrenteContnua800kVplanejadas_33.png" /> Linha Corrente Contínua 800kV (planejadas)', layer: layer_LinhaCorrenteContnua800kVplanejadas_33},
+            {label: '<img src="legend/Linhadetransmisso500kVplanejadas_32.png" /> Linha de transmissão 500kV (planejadas)', layer: layer_Linhadetransmisso500kVplanejadas_32},
+            {label: '<img src="legend/Linhadetransmisso230kVplanejadas_31.png" /> Linha de transmissão 230kV (planejadas)', layer: layer_Linhadetransmisso230kVplanejadas_31},
+            {label: '<img src="legend/Linhadetransmisso138kVplanejada_30.png" /> Linha de transmissão 138kV (planejada)', layer: layer_Linhadetransmisso138kVplanejada_30},
+            {label: '<img src="legend/SubestaesAltaplanejadas_29.png" /> Subestações (Alta) (planejadas)', layer: layer_SubestaesAltaplanejadas_29},
             {label: '<img src="legend/EmpreendimentosInfraplanejado_28.png" /> Empreendimentos Infra (planejado)', layer: layer_EmpreendimentosInfraplanejado_28},]},
         {label: '<b>Construção</b>', collapsed: true, selectAllCheckbox: true, children: [
             {label: '<img src="legend/ConstruoSolar_27.png" /> Construção - Solar', layer: layer_ConstruoSolar_27},]},
@@ -3336,7 +3567,7 @@ ${feature.properties['nom_tipoderede'] !== null && feature.properties['nom_tipod
             }
         });
         </script>
-        <!-- Usar no novo projeto inicio -->
+         <!-- Usar no novo projeto inicio -->
 <div id="legenda-DGC" class="legenda-container"><img src="images/legendas/legenda_DGC.png" alt="Legenda DGC"></div>
 <div id="legenda-DECapuradoanual" class="legenda-container"><img src="images/legendas/legendas_DEC_apurado_anual.png" alt="DEC apurado anual"></div>
 <div id="legenda-DEClimiteanual" class="legenda-container"><img src="images/legendas/legendas_DEC_limite_anual.png" alt="Legenda DEC limite anual"></div>
@@ -3461,10 +3692,10 @@ ${feature.properties['nom_tipoderede'] !== null && feature.properties['nom_tipod
                 'layer_Municpios_2',
                 'layer_LinhaImperial_10',
                 'layer_reaLitgio_11',
-                'layer_Linhadetransmisso69k_32',
-                'layer_data/Linhadetransmisso138kV_33',
-                'layer_Linhadetransmisso230kV_34',
-                'layer_Linhadetransmisso500kV_35',
+                'layer_Linhadetransmisso69k_36',
+                'layer_data/Linhadetransmisso138kV_37',
+                'layer_Linhadetransmisso230kV_38',
+                'layer_Linhadetransmisso500kV_39',
             ]);
             function loadScript(url, callback) {
                 const script = document.createElement("script");
@@ -3811,31 +4042,35 @@ ${feature.properties['nom_tipoderede'] !== null && feature.properties['nom_tipod
         { layerVariable: 'layer_UnidadesdeConservaoFederalPIICMBIO2023_8', propertyName: 'NomeUC' },
         { layerVariable: 'layer_ZonadeAmortecimentodasUCsPI3Km_9', propertyName: 'nome' },
         { layerVariable: 'layer_LinhaImperial_10', propertyName: 'NOME_DA_COLUNA' },
-        { layerVariable: 'layer_reaLitgio_11', propertyName: 'NOME_DA_COLUNA' },
+        { layerVariable: 'layer_reaLitgio_11', propertyName: 'dado' },
         { layerVariable: 'layer_TerritriodeDesenvolvimento_12', propertyName: 'Territóri' },
         { layerVariable: 'layer_DGC_15', propertyName: 'NOME' },
         { layerVariable: 'layer_DECapuradoanual_16', propertyName: 'NOME' },
         { layerVariable: 'layer_DEClimiteanual_17', propertyName: 'NOME' },
         { layerVariable: 'layer_FECapuradoanual_18', propertyName: 'NOME' },
         { layerVariable: 'layer_FEClimiteanual_19', propertyName: 'NOME' },
-        { layerVariable: 'layer_OperaoFssil_20', propertyName: 'Fase' },
-        { layerVariable: 'layer_OperaoSolar_21', propertyName: 'Fase' },
-        { layerVariable: 'layer_OperaoElica_22', propertyName: 'Fase' },
-        { layerVariable: 'layer_OperaoHdrica_23', propertyName: 'Fase' },
-        { layerVariable: 'layer_OperaoBiomassa_24', propertyName: 'Fase' },
-        { layerVariable: 'layer_ConstruonoiniciadaElica_25', propertyName: 'Fase' },
-        { layerVariable: 'layer_ConstruonoiniciadaSolar_26', propertyName: 'Fase' },
-        { layerVariable: 'layer_ConstruoSolar_27', propertyName: 'Fase' },
+        { layerVariable: 'layer_OperaoFssil_20', propertyName: 'Empreendimento' },
+        { layerVariable: 'layer_OperaoSolar_21', propertyName: 'Empreendimento' },
+        { layerVariable: 'layer_OperaoElica_22', propertyName: 'Empreendimento' },
+        { layerVariable: 'layer_OperaoHdrica_23', propertyName: 'Empreendimento' },
+        { layerVariable: 'layer_OperaoBiomassa_24', propertyName: 'Empreendimento' },
+        { layerVariable: 'layer_ConstruonoiniciadaElica_25', propertyName: 'Empreendimento' },
+        { layerVariable: 'layer_ConstruonoiniciadaSolar_26', propertyName: 'Empreendimento' },
+        { layerVariable: 'layer_ConstruoSolar_27', propertyName: 'Empreendimento' },
         { layerVariable: 'layer_EmpreendimentosInfraplanejado_28', propertyName: 'Empreendimento' },
-        { layerVariable: 'layer_Linhadetransmisso138kVplanejada_29', propertyName: 'NOME_DA_COLUNA' },
-        { layerVariable: 'layer_Linhadedistribuio138kVSimplificado_30', propertyName: 'NOME_DA_COLUNA' },
-        { layerVariable: 'layer_Linhadedistribuio345kVSimplificado_31', propertyName: 'NOME_DA_COLUNA' },
-        { layerVariable: 'layer_Linhadetransmisso69k_32', propertyNfame: 'Voltagem' },
-        { layerVariable: 'layer_Linhadetransmisso138kV_33', propertyName: 'Voltagem' },
-        { layerVariable: 'layer_Linhadetransmisso230kV_34', propertyName: 'VN' },
-        { layerVariable: 'layer_Linhadetransmisso500kV_35', propertyName: 'VN' },
-        { layerVariable: 'layer_SubestacoesMdia_36', propertyName: 'NOME_DA_COLUNA' },
-        { layerVariable: 'layer_SubestaesAlta_37', propertyName: 'NOMELONGO' }
+        { layerVariable: 'layer_SubestaesAltaplanejadas_29', propertyName: 'NOMELONGO' },
+        { layerVariable: 'layer_Linhadetransmisso138kVplanejada_30', propertyName: 'NOME_DA_COLUNA' },
+        { layerVariable: 'layer_Linhadetransmisso230kVplanejadas_31', propertyName: 'NOMELONGO' },
+        { layerVariable: 'layer_Linhadetransmisso500kVplanejadas_32', propertyName: 'NNOMELONGO' },
+        { layerVariable: 'layer_LinhaCorrenteContnua800kVplanejadas_33', propertyName: 'NOMELONGO' },
+        { layerVariable: 'layer_Linhadedistribuio138kVSi    mplificado_34', propertyName: 'NOME_DA_COLUNA' },
+        { layerVariable: 'layer_Linhadedistribuio345kVSimplificado_35', propertyName: 'NOME_DA_COLUNA' },
+        { layerVariable: 'layer_Linhadetransmisso69k_36', propertyNfame: 'Voltagem' },
+        { layerVariable: 'layer_Linhadetransmisso138kV_37', propertyName: 'Voltagem' },
+        { layerVariable: 'layer_Linhadetransmisso230kV_38', propertyName: 'VN' },
+        { layerVariable: 'layer_Linhadetransmisso500kV_39', propertyName: 'VN' },
+        { layerVariable: 'layer_SubestacoesMdia_40', propertyName: 'COD_ID' },
+        { layerVariable: 'layer_SubestacoesAlta_41', propertyName: 'NOMELONGO' }
     ];
             
             // ---------------------------------
@@ -3854,7 +4089,7 @@ ${feature.properties['nom_tipoderede'] !== null && feature.properties['nom_tipod
                 if (layerObject._tooltipApplied) return; 
 
                 layerObject.eachLayer(function(layer) {
-                    var value = 'N/D';
+                    var value = 'Abra para mais informações!';
                     if (layer.feature && layer.feature.properties) { // Checagem extra
                         if (typeof layer.feature.properties[config.propertyName] === 'string') {
                             value = layer.feature.properties[config.propertyName];
