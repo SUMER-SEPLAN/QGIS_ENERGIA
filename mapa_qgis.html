@@ -4030,6 +4030,11 @@ ${feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede'] !== null && feat
 </script>
     <script>
         (function() {
+            // --- MUDANÇA 1: Adiciona a trava de 'arraste' ---
+        var isDragging = false;
+        map.on('mousedown', function() { isDragging = true; });
+        map.on('mouseup', function() { isDragging = false; });
+        // --- Fim da MUDANÇA 1 ---
             
             // --- CONFIGURAÇÃO DOS TOOLTIPS ---
             var tooltipConfig = [
@@ -4099,12 +4104,33 @@ ${feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede'] !== null && feat
                     }
 
                     var labelText = value;
-                    layer.bindTooltip(labelText, {
-                        permanent: false,
-                        sticky: true,
-                        offset: [10, 0],
-                        className: 'meu-tooltip-estilizado'
-                    });
+                    // --- MUDANÇA 2: Controlar manualmente o tooltip ---
+                
+                // 1. Binda o tooltip, mas não confiamos mais nos eventos padrão
+                layer.bindTooltip(labelText, {
+                    permanent: false,
+                    sticky: true,
+                    offset: [10, 0],
+                    className: 'meu-tooltip-estilizado'
+                });
+
+                // 2. Remove os eventos 'mouseover' e 'mouseout' padrões do bindTooltip
+                layer.off('mouseover');
+                layer.off('mouseout');
+
+                // 3. Adiciona nossos próprios eventos que checam a flag 'isDragging'
+                layer.on('mouseover', function (e) {
+                    if (!isDragging) {
+                        // 'this' aqui é a 'layer'
+                        this.openTooltip(e.latlng); 
+                    }
+                });
+
+                layer.on('mouseout', function (e) {
+                    // 'this' aqui é a 'layer'
+                    this.closeTooltip();
+                });
+                // --- Fim da MUDANÇA 2 ---
                 });
                 
                 // Marca a camada como "processada"
