@@ -44,7 +44,7 @@
         <script src="js/labels.js"></script>
         <script src="js/leaflet.photon.js"></script>
         <script src="js/leaflet-measure.js"></script>
-        
+
         <script src="data/Municpios_2.js"></script>
         <script src="data/LinhaImperial_10.js"></script>
         <script src="data/reaLitgio_11.js"></script>
@@ -52,7 +52,9 @@
         <script src="data/Linhadetransmisso138kV_37.js"></script>
         <script src="data/Linhadetransmisso230kV_38.js"></script>
         <script src="data/Linhadetransmisso500kV_39.js"></script>
+        
         <script>
+        
         //USAR NO NOVO PROJETO - INICIO
         // Defina os bounds iniciais
 var initialBounds = [[-18, -60], [10, -30]];
@@ -193,6 +195,11 @@ map.options.minZoom = map.getZoom();
                 ${feature.properties['Município']}
             </div>
             <div class="info-wrapper">
+${feature.properties['Código do IBGE'] !== null && feature.properties['Código do IBGE'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>Código do IBGE</label>
+                    <span>${feature.properties['Código do IBGE']}</span>
+                </div>` : ''}
 ${feature.properties['Área KM²'] !== null && feature.properties['Área KM²'] !== '' ? `
                 <div class="info-block full-width">
                     <label>Área KM²</label>
@@ -269,6 +276,16 @@ ${feature.properties['PIB Per Capita'] !== null && feature.properties['PIB Per C
                     <label>PIB Per Capita</label>
                     <span>${feature.properties['PIB Per Capita']}</span>
                 </div>` : ''}
+${feature.properties['Pessoas indígenas'] !== null && feature.properties['Pessoas indígenas'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>Pessoas indígenas</label>
+                    <span>${feature.properties['Pessoas indígenas']}</span>
+                </div>` : ''}
+${feature.properties['Pessoas quilombolas'] !== null && feature.properties['Pessoas quilombolas'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>Pessoas quilombolas</label>
+                    <span>${feature.properties['Pessoas quilombolas']}</span>
+                </div>` : ''}
             </div>
         </div>
     `;
@@ -286,7 +303,7 @@ ${feature.properties['PIB Per Capita'] !== null && feature.properties['PIB Per C
                 weight: 1, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(233,239,218,0.7450980392156863)',
+                fillColor: 'rgba(203,226,133,0.1803921568627451)',
                 interactive: true,
             }
         }
@@ -392,37 +409,17 @@ ${feature.properties['Longitude'] !== null && feature.properties['Longitude'] !=
             style: style_CorredorEcolgicoConfusesSerradaCapivaraPI_4_0,
         });
         bounds_group.addLayer(layer_CorredorEcolgicoConfusesSerradaCapivaraPI_4);
-        function pop_TerrasIndgenas_5(feature, layer) {
+        function pop_LocalidadesQuilombolas_5(feature, layer) {
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
-                ${feature.properties['Municípios']}
+                Informações da Camada
             </div>
             <div class="info-wrapper">
-${feature.properties['Nome do Território'] !== null && feature.properties['Nome do Território'] !== '' ? `
+${feature.properties['NM_AGLOM'] !== null && feature.properties['NM_AGLOM'] !== '' ? `
                 <div class="info-block full-width">
-                    <label>Nome do Território</label>
-                    <span>${feature.properties['Nome do Território']}</span>
-                </div>` : ''}
-${feature.properties['Etnia'] !== null && feature.properties['Etnia'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>Etnia</label>
-                    <span>${feature.properties['Etnia']}</span>
-                </div>` : ''}
-${feature.properties['fase_ti'] !== null && feature.properties['fase_ti'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>fase_ti</label>
-                    <span>${feature.properties['fase_ti']}</span>
-                </div>` : ''}
-${feature.properties['Modalidade'] !== null && feature.properties['Modalidade'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>Modalidade</label>
-                    <span>${feature.properties['Modalidade']}</span>
-                </div>` : ''}
-${feature.properties['CR'] !== null && feature.properties['CR'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>CR</label>
-                    <span>${feature.properties['CR']}</span>
+                    <label>NM_AGLOM</label>
+                    <span>${feature.properties['NM_AGLOM']}</span>
                 </div>` : ''}
             </div>
         </div>
@@ -430,88 +427,91 @@ ${feature.properties['CR'] !== null && feature.properties['CR'] !== '' ? `
     layer.bindPopup(popupContent, {maxHeight: 400});
 }
 
-        function style_TerrasIndgenas_5_0() {
+        function style_LocalidadesQuilombolas_5_0() {
             return {
-                pane: 'pane_TerrasIndgenas_5',
-                opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(255,158,23,1.0)',
-                interactive: true,
-            }
-        }
-        map.createPane('pane_TerrasIndgenas_5');
-        map.getPane('pane_TerrasIndgenas_5').style.zIndex = 405;
-        map.getPane('pane_TerrasIndgenas_5').style['mix-blend-mode'] = 'normal';
-        var layer_TerrasIndgenas_5 = new L.geoJson(null, {
-            attribution: '',
-            interactive: true,
-            dataVar: 'json_TerrasIndgenas_5',
-            layerName: 'layer_TerrasIndgenas_5',
-            pane: 'pane_TerrasIndgenas_5',
-            onEachFeature: pop_TerrasIndgenas_5,
-            style: style_TerrasIndgenas_5_0,
-        });
-        bounds_group.addLayer(layer_TerrasIndgenas_5);
-        function pop_AldeiasIndgenas_6(feature, layer) {
-    var popupContent = `
-        <div class="popup-container">
-            <div class="popup-title">
-                ${feature.properties['nommunic']}
-            </div>
-            <div class="info-wrapper">
-${feature.properties['nome_aldei'] !== null && feature.properties['nome_aldei'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>nome_aldei</label>
-                    <span>${feature.properties['nome_aldei']}</span>
-                </div>` : ''}
-${feature.properties['nome_cr'] !== null && feature.properties['nome_cr'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>nome_cr</label>
-                    <span>${feature.properties['nome_cr']}</span>
-                </div>` : ''}
-            </div>
-        </div>
-    `;
-    layer.bindPopup(popupContent, {maxHeight: 400});
-}
-
-        function style_AldeiasIndgenas_6_0() {
-            return {
-                pane: 'pane_AldeiasIndgenas_6',
+                pane: 'pane_LocalidadesQuilombolas_5',
         rotationAngle: 0.0,
         rotationOrigin: 'center center',
         icon: L.icon({
-            iconUrl: 'markers/AldeiasIndgenas_6.svg',
-            iconSize: [19.0, 19.0]
+            iconUrl: 'markers/LocalidadesQuilombolas_5.svg',
+            iconSize: [15.2, 15.2]
         }),
                 interactive: true,
             }
         }
-        map.createPane('pane_AldeiasIndgenas_6');
-        map.getPane('pane_AldeiasIndgenas_6').style.zIndex = 406;
-        map.getPane('pane_AldeiasIndgenas_6').style['mix-blend-mode'] = 'normal';
-        var layer_AldeiasIndgenas_6 = new L.geoJson(null, {
+        map.createPane('pane_LocalidadesQuilombolas_5');
+        map.getPane('pane_LocalidadesQuilombolas_5').style.zIndex = 405;
+        map.getPane('pane_LocalidadesQuilombolas_5').style['mix-blend-mode'] = 'normal';
+        var layer_LocalidadesQuilombolas_5 = new L.geoJson(null, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_AldeiasIndgenas_6',
-            layerName: 'layer_AldeiasIndgenas_6',
-            pane: 'pane_AldeiasIndgenas_6',
-            onEachFeature: pop_AldeiasIndgenas_6,
+            dataVar: 'json_LocalidadesQuilombolas_5',
+            layerName: 'layer_LocalidadesQuilombolas_5',
+            pane: 'pane_LocalidadesQuilombolas_5',
+            onEachFeature: pop_LocalidadesQuilombolas_5,
             pointToLayer: function (feature, latlng) {
                 var context = {
                     feature: feature,
                     variables: {}
                 };
-                return L.marker(latlng, style_AldeiasIndgenas_6_0(feature));
+                return L.marker(latlng, style_LocalidadesQuilombolas_5_0(feature));
             },
         });
-        bounds_group.addLayer(layer_AldeiasIndgenas_6);
+        bounds_group.addLayer(layer_LocalidadesQuilombolas_5);
+        function pop_LocalidadesIndgenas_6(feature, layer) {
+    var popupContent = `
+        <div class="popup-container">
+            <div class="popup-title">
+                Informações da Camada
+            </div>
+            <div class="info-wrapper">
+${feature.properties['NM_LI'] !== null && feature.properties['NM_LI'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>NM_LI</label>
+                    <span>${feature.properties['NM_LI']}</span>
+                </div>` : ''}
+${feature.properties['SITUACAO'] !== null && feature.properties['SITUACAO'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>SITUACAO</label>
+                    <span>${feature.properties['SITUACAO']}</span>
+                </div>` : ''}
+            </div>
+        </div>
+    `;
+    layer.bindPopup(popupContent, {maxHeight: 400});
+}
+
+        function style_LocalidadesIndgenas_6_0() {
+            return {
+                pane: 'pane_LocalidadesIndgenas_6',
+        rotationAngle: 0.0,
+        rotationOrigin: 'center center',
+        icon: L.icon({
+            iconUrl: 'markers/LocalidadesIndgenas_6.svg',
+            iconSize: [19.0, 19.0]
+        }),
+                interactive: true,
+            }
+        }
+        map.createPane('pane_LocalidadesIndgenas_6');
+        map.getPane('pane_LocalidadesIndgenas_6').style.zIndex = 406;
+        map.getPane('pane_LocalidadesIndgenas_6').style['mix-blend-mode'] = 'normal';
+        var layer_LocalidadesIndgenas_6 = new L.geoJson(null, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_LocalidadesIndgenas_6',
+            layerName: 'layer_LocalidadesIndgenas_6',
+            pane: 'pane_LocalidadesIndgenas_6',
+            onEachFeature: pop_LocalidadesIndgenas_6,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.marker(latlng, style_LocalidadesIndgenas_6_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_LocalidadesIndgenas_6);
         function pop_UnidadesdeConservaoEstadualPI_7(feature, layer) {
     var popupContent = `
         <div class="popup-container">
@@ -743,75 +743,10 @@ ${feature.properties['Hectares'] !== null && feature.properties['Hectares'] !== 
                 Informações da Camada
             </div>
             <div class="info-wrapper">
-${feature.properties['area_km'] !== null && feature.properties['area_km'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>area_km</label>
-                    <span>${feature.properties['area_km']}</span>
-                </div>` : ''}
-${feature.properties['FID_area'] !== null && feature.properties['FID_area'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>FID_area</label>
-                    <span>${feature.properties['FID_area']}</span>
-                </div>` : ''}
 ${feature.properties['TIPO'] !== null && feature.properties['TIPO'] !== '' ? `
                 <div class="info-block full-width">
                     <label>TIPO</label>
                     <span>${feature.properties['TIPO']}</span>
-                </div>` : ''}
-${feature.properties['FID_TD_PI'] !== null && feature.properties['FID_TD_PI'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>FID_TD_PI</label>
-                    <span>${feature.properties['FID_TD_PI']}</span>
-                </div>` : ''}
-${feature.properties['Terri_Dese'] !== null && feature.properties['Terri_Dese'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>Terri_Dese</label>
-                    <span>${feature.properties['Terri_Dese']}</span>
-                </div>` : ''}
-${feature.properties['FID_diss'] !== null && feature.properties['FID_diss'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>FID_diss</label>
-                    <span>${feature.properties['FID_diss']}</span>
-                </div>` : ''}
-${feature.properties['TIPO_1'] !== null && feature.properties['TIPO_1'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>TIPO_1</label>
-                    <span>${feature.properties['TIPO_1']}</span>
-                </div>` : ''}
-${feature.properties['CD_UF'] !== null && feature.properties['CD_UF'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>CD_UF</label>
-                    <span>${feature.properties['CD_UF']}</span>
-                </div>` : ''}
-${feature.properties['NM_UF'] !== null && feature.properties['NM_UF'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>NM_UF</label>
-                    <span>${feature.properties['NM_UF']}</span>
-                </div>` : ''}
-${feature.properties['SIGLA_UF'] !== null && feature.properties['SIGLA_UF'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>SIGLA_UF</label>
-                    <span>${feature.properties['SIGLA_UF']}</span>
-                </div>` : ''}
-${feature.properties['NM_REGIAO'] !== null && feature.properties['NM_REGIAO'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>NM_REGIAO</label>
-                    <span>${feature.properties['NM_REGIAO']}</span>
-                </div>` : ''}
-${feature.properties['AREA_KM2'] !== null && feature.properties['AREA_KM2'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>AREA_KM2</label>
-                    <span>${feature.properties['AREA_KM2']}</span>
-                </div>` : ''}
-${feature.properties['layer'] !== null && feature.properties['layer'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>layer</label>
-                    <span>${feature.properties['layer']}</span>
-                </div>` : ''}
-${feature.properties['path'] !== null && feature.properties['path'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>path</label>
-                    <span>${feature.properties['path']}</span>
                 </div>` : ''}
             </div>
         </div>
@@ -831,7 +766,7 @@ ${feature.properties['path'] !== null && feature.properties['path'] !== '' ? `
                 fill: true,
                 fillOpacity: 1,
                 fillColor: 'rgba(203,180,125,1.0)',
-                interactive: false,
+                interactive: true,
             }
         }
         map.createPane('pane_LinhaImperial_10');
@@ -839,7 +774,7 @@ ${feature.properties['path'] !== null && feature.properties['path'] !== '' ? `
         map.getPane('pane_LinhaImperial_10').style['mix-blend-mode'] = 'normal';
         var layer_LinhaImperial_10 = new L.geoJson(json_LinhaImperial_10, {
             attribution: '',
-            interactive: false,
+            interactive: true,
             dataVar: 'json_LinhaImperial_10',
             layerName: 'layer_LinhaImperial_10',
             pane: 'pane_LinhaImperial_10',
@@ -860,26 +795,6 @@ ${feature.properties['TIPO'] !== null && feature.properties['TIPO'] !== '' ? `
                     <label>TIPO</label>
                     <span>${feature.properties['TIPO']}</span>
                 </div>` : ''}
-${feature.properties['FID_TD_PI'] !== null && feature.properties['FID_TD_PI'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>FID_TD_PI</label>
-                    <span>${feature.properties['FID_TD_PI']}</span>
-                </div>` : ''}
-${feature.properties['Terri_Dese'] !== null && feature.properties['Terri_Dese'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>Terri_Dese</label>
-                    <span>${feature.properties['Terri_Dese']}</span>
-                </div>` : ''}
-${feature.properties['FID_diss'] !== null && feature.properties['FID_diss'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>FID_diss</label>
-                    <span>${feature.properties['FID_diss']}</span>
-                </div>` : ''}
-${feature.properties['TIPO_1'] !== null && feature.properties['TIPO_1'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>TIPO_1</label>
-                    <span>${feature.properties['TIPO_1']}</span>
-                </div>` : ''}
             </div>
         </div>
     `;
@@ -898,7 +813,7 @@ ${feature.properties['TIPO_1'] !== null && feature.properties['TIPO_1'] !== '' ?
                 fill: true,
                 fillOpacity: 1,
                 fillColor: 'rgba(150,150,150,1.0)',
-                interactive: false,
+                interactive: true,
             }
         }
         map.createPane('pane_reaLitgio_11');
@@ -906,7 +821,7 @@ ${feature.properties['TIPO_1'] !== null && feature.properties['TIPO_1'] !== '' ?
         map.getPane('pane_reaLitgio_11').style['mix-blend-mode'] = 'normal';
         var layer_reaLitgio_11 = new L.geoJson(json_reaLitgio_11, {
             attribution: '',
-            interactive: false,
+            interactive: true,
             dataVar: 'json_reaLitgio_11',
             layerName: 'layer_reaLitgio_11',
             pane: 'pane_reaLitgio_11',
@@ -919,14 +834,9 @@ ${feature.properties['TIPO_1'] !== null && feature.properties['TIPO_1'] !== '' ?
     var popupContent = `
         <div class="popup-container">
             <div class="popup-title">
-                ${feature.properties['Territóri']}
+                Informações da Camada
             </div>
             <div class="info-wrapper">
-${feature.properties['Município'] !== null && feature.properties['Município'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>Município</label>
-                    <span>${feature.properties['Município']}</span>
-                </div>` : ''}
 ${feature.properties['Área KM²'] !== null && feature.properties['Área KM²'] !== '' ? `
                 <div class="info-block full-width">
                     <label>Área KM²</label>
@@ -938,75 +848,10 @@ ${feature.properties['Área KM²'] !== null && feature.properties['Área KM²'] 
                 }
             </span>
                 </div>` : ''}
-${feature.properties['Estado'] !== null && feature.properties['Estado'] !== '' ? `
+${feature.properties['Territóri'] !== null && feature.properties['Territóri'] !== '' ? `
                 <div class="info-block full-width">
-                    <label>Estado</label>
-                    <span>${feature.properties['Estado']}</span>
-                </div>` : ''}
-${feature.properties['População'] !== null && feature.properties['População'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>População</label>
-                    <span>
-                ${
-                    (typeof feature.properties['População'] === 'number' && feature.properties['População'] !== null)
-                    ? feature.properties['População'].toLocaleString('pt-BR')
-                    : feature.properties['População']
-                }
-            </span>
-                </div>` : ''}
-${feature.properties['IDHM'] !== null && feature.properties['IDHM'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>IDHM</label>
-                    <span>
-                ${
-                    (typeof feature.properties['IDHM'] === 'number' && feature.properties['IDHM'] !== null)
-                    ? feature.properties['IDHM'].toLocaleString('pt-BR')
-                    : feature.properties['IDHM']
-                }
-            </span>
-                </div>` : ''}
-${feature.properties['Alfabetizados'] !== null && feature.properties['Alfabetizados'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>Alfabetizados</label>
-                    <span>
-                ${
-                    (typeof feature.properties['Alfabetizados'] === 'number' && feature.properties['Alfabetizados'] !== null)
-                    ? feature.properties['Alfabetizados'].toLocaleString('pt-BR')
-                    : feature.properties['Alfabetizados']
-                }
-            </span>
-                </div>` : ''}
-${feature.properties['Porcentagem de Alfabetizados'] !== null && feature.properties['Porcentagem de Alfabetizados'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>Porcentagem de Alfabetizados</label>
-                    <span>
-                ${
-                    (typeof feature.properties['Porcentagem de Alfabetizados'] === 'number' && feature.properties['Porcentagem de Alfabetizados'] !== null)
-                    ? feature.properties['Porcentagem de Alfabetizados'].toLocaleString('pt-BR')
-                    : feature.properties['Porcentagem de Alfabetizados']
-                }
-            </span>
-                </div>` : ''}
-${feature.properties['Densidade Demográfica'] !== null && feature.properties['Densidade Demográfica'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>Densidade Demográfica</label>
-                    <span>
-                ${
-                    (typeof feature.properties['Densidade Demográfica'] === 'number' && feature.properties['Densidade Demográfica'] !== null)
-                    ? feature.properties['Densidade Demográfica'].toLocaleString('pt-BR')
-                    : feature.properties['Densidade Demográfica']
-                }
-            </span>
-                </div>` : ''}
-${feature.properties['PIB'] !== null && feature.properties['PIB'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>PIB</label>
-                    <span>${feature.properties['PIB']}</span>
-                </div>` : ''}
-${feature.properties['PIB Per Capita'] !== null && feature.properties['PIB Per Capita'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>PIB Per Capita</label>
-                    <span>${feature.properties['PIB Per Capita']}</span>
+                    <label>Territóri</label>
+                    <span>${feature.properties['Territóri']}</span>
                 </div>` : ''}
             </div>
         </div>
@@ -3322,6 +3167,11 @@ ${feature.properties['VN'] !== null && feature.properties['VN'] !== '' ? `
                 Informações da Camada
             </div>
             <div class="info-wrapper">
+${feature.properties['COD_ID'] !== null && feature.properties['COD_ID'] !== '' ? `
+                <div class="info-block full-width">
+                    <label>COD_ID</label>
+                    <span>${feature.properties['COD_ID']}</span>
+                </div>` : ''}
 ${feature.properties['FAS_CON'] !== null && feature.properties['FAS_CON'] !== '' ? `
                 <div class="info-block full-width">
                     <label>FAS_CON</label>
@@ -3346,11 +3196,6 @@ ${feature.properties['CONJ'] !== null && feature.properties['CONJ'] !== '' ? `
                 <div class="info-block full-width">
                     <label>CONJ</label>
                     <span>${feature.properties['CONJ']}</span>
-                </div>` : ''}
-${feature.properties['MUN'] !== null && feature.properties['MUN'] !== '' ? `
-                <div class="info-block full-width">
-                    <label>MUN</label>
-                    <span>${feature.properties['MUN']}</span>
                 </div>` : ''}
 ${feature.properties['POS'] !== null && feature.properties['POS'] !== '' ? `
                 <div class="info-block full-width">
@@ -3533,17 +3378,17 @@ ${feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede'] !== null && feat
             {label: 'DEC limite anual', layer: layer_DEClimiteanual_17},
             {label: 'DEC apurado anual', layer: layer_DECapuradoanual_16},
             {label: 'DGC', layer: layer_DGC_15},]},
-        {label: '<b>Potencial eólico e solar</b>', collapsed: true, children: [
+        {label: '<b>Potencial eólico e solar</b>', collapsed: true, selectAllCheckbox: true, children: [
             {label: "Irradiação Solar (Anual inclinado 10° Wh/m².dia)", layer: layer_IrradiaoSolarAnualinclinado10Whmdia_14},
             {label: "Velocidade dos ventos (m/s) (100m)", layer: layer_Velocidadedosventosms100m_13},]},
             {label: 'Território de Desenvolvimento', layer: layer_TerritriodeDesenvolvimento_12},
-            {label: '<img src="legend/reaLitgio_11.png" /> Área Litígio'},
-            {label: '<img src="legend/LinhaImperial_10.png" /> Linha Imperial'},
+            {label: '<img src="legend/reaLitgio_11.png" /> Área Litígio', layer: layer_reaLitgio_11},
+            {label: '<img src="legend/LinhaImperial_10.png" /> Linha Imperial', layer: layer_LinhaImperial_10},
             {label: '<img src="legend/ZonadeAmortecimentodasUCsPI3Km_9.png" /> Zona de Amortecimento das UC\'s-PI - 3Km', layer: layer_ZonadeAmortecimentodasUCsPI3Km_9},
             {label: '<img src="legend/UnidadesdeConservaoFederalPIICMBIO2023_8.png" /> Unidades de Conservação Federal-PI (ICMBIO 2023)', layer: layer_UnidadesdeConservaoFederalPIICMBIO2023_8},
             {label: '<img src="legend/UnidadesdeConservaoEstadualPI_7.png" /> Unidades de Conservação Estadual-PI', layer: layer_UnidadesdeConservaoEstadualPI_7},
-            {label: '<img src="legend/AldeiasIndgenas_6.png" /> Aldeias Indígenas', layer: layer_AldeiasIndgenas_6},
-            {label: '<img src="legend/TerrasIndgenas_5.png" /> Terras Indígenas', layer: layer_TerrasIndgenas_5},
+            {label: '<img src="legend/LocalidadesIndgenas_6.png" /> Localidades Indígenas', layer: layer_LocalidadesIndgenas_6},
+            {label: '<img src="legend/LocalidadesQuilombolas_5.png" /> Localidades Quilombolas', layer: layer_LocalidadesQuilombolas_5},
             {label: '<img src="legend/CorredorEcolgicoConfusesSerradaCapivaraPI_4.png" /> Corredor Ecológico - Confusões Serra da Capivara-PI', layer: layer_CorredorEcolgicoConfusesSerradaCapivaraPI_4},
             {label: '<img src="legend/readeaplicaodaLeidaMataAtlnticaPI_3.png" /> Área de aplicação da Lei da Mata Atlântica-PI', layer: layer_readeaplicaodaLeidaMataAtlnticaPI_3},
             {label: '<img src="legend/Municpios_2.png" /> Municípios', layer: layer_Municpios_2},
@@ -3567,7 +3412,7 @@ ${feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede'] !== null && feat
             }
         });
         </script>
-         <!-- Usar no novo projeto inicio -->
+       <!-- Usar no novo projeto inicio -->
 <div id="legenda-DGC" class="legenda-container"><img src="images/legendas/legenda_DGC.png" alt="Legenda DGC"></div>
 <div id="legenda-DECapuradoanual" class="legenda-container"><img src="images/legendas/legendas_DEC_apurado_anual.png" alt="DEC apurado anual"></div>
 <div id="legenda-DEClimiteanual" class="legenda-container"><img src="images/legendas/legendas_DEC_limite_anual.png" alt="Legenda DEC limite anual"></div>
@@ -4028,7 +3873,7 @@ ${feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede'] !== null && feat
 
     })(); // Fim da função auto-executável
 </script>
-    <script>
+<script>
         (function() {
             // --- MUDANÇA 1: Adiciona a trava de 'arraste' ---
         var isDragging = false;
@@ -4041,13 +3886,13 @@ ${feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede'] !== null && feat
         { layerVariable: 'layer_Municpios_2', propertyName: 'Município' },
         { layerVariable: 'layer_readeaplicaodaLeidaMataAtlnticaPI_3', propertyName: 'NOME_DA_COLUNA' },
         { layerVariable: 'layer_CorredorEcolgicoConfusesSerradaCapivaraPI_4', propertyName: 'NOME_DA_COLUNA' },
-        { layerVariable: 'layer_TerrasIndgenas_5', propertyName: 'Nome do Território' },
-        { layerVariable: 'layer_AldeiasIndgenas_6', propertyName: 'nome_aldei' },
+        { layerVariable: 'layer_LocalidadesQuilombolas_5', propertyName: 'NM_AGLOM' },
+        { layerVariable: 'layer_LocalidadesIndgenas_6', propertyName: 'NM_LI' },
         { layerVariable: 'layer_UnidadesdeConservaoEstadualPI_7', propertyName: 'nome' },
         { layerVariable: 'layer_UnidadesdeConservaoFederalPIICMBIO2023_8', propertyName: 'NomeUC' },
         { layerVariable: 'layer_ZonadeAmortecimentodasUCsPI3Km_9', propertyName: 'nome' },
-        { layerVariable: 'layer_LinhaImperial_10', propertyName: 'NOME_DA_COLUNA' },
-        { layerVariable: 'layer_reaLitgio_11', propertyName: 'dado' },
+        { layerVariable: 'layer_LinhaImperial_10', propertyName: 'TIPO' },
+        { layerVariable: 'layer_reaLitgio_11', propertyName: 'TIPO' },
         { layerVariable: 'layer_TerritriodeDesenvolvimento_12', propertyName: 'Territóri' },
         { layerVariable: 'layer_DGC_15', propertyName: 'NOME' },
         { layerVariable: 'layer_DECapuradoanual_16', propertyName: 'NOME' },
@@ -4068,7 +3913,7 @@ ${feature.properties['CAPACIDADE_TRANSFORMACAO_nom_tipoderede'] !== null && feat
         { layerVariable: 'layer_Linhadetransmisso230kVplanejadas_31', propertyName: 'NOMELONGO' },
         { layerVariable: 'layer_Linhadetransmisso500kVplanejadas_32', propertyName: 'NNOMELONGO' },
         { layerVariable: 'layer_LinhaCorrenteContnua800kVplanejadas_33', propertyName: 'NOMELONGO' },
-        { layerVariable: 'layer_Linhadedistribuio138kVSi    mplificado_34', propertyName: 'NOME_DA_COLUNA' },
+        { layerVariable: 'layer_Linhadedistribuio138kVSimplificado_34', propertyName: 'NOME_DA_COLUNA' },
         { layerVariable: 'layer_Linhadedistribuio345kVSimplificado_35', propertyName: 'NOME_DA_COLUNA' },
         { layerVariable: 'layer_Linhadetransmisso69k_36', propertyNfame: 'Voltagem' },
         { layerVariable: 'layer_Linhadetransmisso138kV_37', propertyName: 'Voltagem' },
