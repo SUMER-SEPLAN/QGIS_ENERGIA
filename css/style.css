@@ -1,0 +1,1251 @@
+/* =========================================
+   1. GERAIS
+   ========================================= */
+body, html { margin: 0; padding: 0; height: 100%; width: 100%; font-family: "Segoe UI", sans-serif; }
+#map { height: 100vh; width: 100vw; background-color: #f0f0f0; }
+.leaflet-popup-content table { width: 100%; border-collapse: collapse; }
+.leaflet-popup-content td { border-bottom: 1px solid #ddd; padding: 4px; font-size: 12px; }
+
+/* =========================================
+   2. CONTROLE DE CAMADAS (MENU)
+   ========================================= */
+.leaflet-control-layers {
+    box-shadow: 0 3px 14px rgba(0,0,0,0.4) !important;
+    background: white !important;
+    border-radius: 4px !important;
+    border: none !important;
+    
+    /* Padrão: FECHADO (Círculo pequeno) */
+    -webkit-clip-path: circle(24px at calc(100% - 26px) 26px);
+    clip-path: circle(24px at calc(100% - 26px) 26px);
+    
+    -webkit-transition: -webkit-clip-path 0.5s ease-in-out, clip-path 0.5s ease-in-out;
+    transition: -webkit-clip-path 0.5s ease-in-out, clip-path 0.5s ease-in-out;
+    
+    min-width: 52px !important; 
+    min-height: 52px !important;
+    padding: 0 !important; 
+    overflow: hidden;
+}
+
+.leaflet-control-layers-toggle { display: none !important; }
+
+/* =========================================
+   3. CONTROLE DE BUSCA (SEARCH)
+   ========================================= */
+.leaflet-control-search {
+    box-shadow: 0 3px 14px rgba(0,0,0,0.4) !important;
+    background: white !important;
+    border-radius: 30px !important; /* Redondo quando fechado */
+    border: none !important;
+    margin-right: 10px !important;
+    margin-top: 10px !important;
+    
+    /* Altura padronizada em 48px */
+    height: 48px !important;
+    width: 48px !important; /* Largura fechada */
+    
+    overflow: hidden;
+    transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), border-radius 0.4s;
+    display: flex;
+    align-items: center;
+}
+
+/* Quando expandido (Desktop/Normal) */
+.leaflet-control-search.search-exp {
+    width: 320px !important; /* Largura aberta padrão */
+    border-radius: 4px !important;
+    background: white !important;
+    overflow: visible;
+}
+
+/* --- BOTÃO DA LUPA --- */
+.leaflet-control-search .search-button {
+    width: 48px !important;
+    height: 48px !important;
+    /* Ícone de Lupa Cinza Escuro SVG */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23555555' width='24px' height='24px'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: 24px !important;
+    float: left !important;
+    display: block;
+    opacity: 0.8;
+    cursor: pointer;
+    margin: 0 !important;
+    border: none !important;
+}
+.leaflet-control-search .search-button:hover {
+    opacity: 1;
+}
+
+/* --- CAMPO DE TEXTO --- */
+.leaflet-control-search .search-input {
+    float: left;
+    height: 48px !important; /* Corrigido para acompanhar o container */
+    padding: 0 10px 0 0 !important; 
+    border: none !important;
+    margin: 0 !important;
+    font-size: 14px;
+    outline: none;
+    color: #495057;
+    width: 260px !important; /* Largura input padrão */
+    background: transparent !important;
+    font-family: "Segoe UI", sans-serif;
+    box-shadow: none !important;
+}
+
+/* --- BOTÃO CANCELAR (X) - REMOVIDO --- */
+.leaflet-control-search .search-cancel {
+    display: none !important; 
+}
+
+/* Ajuste fino para evitar labels ocultos */
+.leaflet-control-search label {
+    display: none !important;
+}
+
+/* =========================================
+   3.1 LISTA DE SUGESTÕES (TOOLTIP)
+   ========================================= */
+.leaflet-control-search .search-tooltip {
+    position: absolute;
+    top: 55px; 
+    left: 0;
+    min-width: 310px; /* Largura lista padrão */
+    max-height: 280px;
+    overflow-y: auto;
+    background-color: #ffffff;
+    border-radius: 4px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    padding: 0;
+    margin: 0;
+    z-index: 10000;
+    display: none;
+}
+
+/* Item da lista */
+.leaflet-control-search .search-tip {
+    margin: 0;
+    padding: 10px 15px;
+    border-bottom: 1px solid #f1f1f1;
+    color: #333;
+    font-size: 13px;
+    cursor: pointer;
+    background: white;
+    list-style: none;
+    display: block;
+}
+
+.leaflet-control-search .search-tip:hover,
+.leaflet-control-search .search-tip-select {
+    background-color: #f8f9fa;
+    color: #000;
+    font-weight: 600;
+    border-left: 3px solid #007bff;
+}
+
+/* =========================================
+   3.2 RESPONSIVIDADE (CELULARES PEQUENOS)
+   ========================================= */
+@media (max-width: 400px) {
+    /* Reduz a largura total aberta */
+    .leaflet-control-search.search-exp {
+        width: 250px !important;
+    }
+    
+    /* Reduz a largura do input (250px total - 48px botão = ~200px) */
+    .leaflet-control-search .search-input {
+        width: 200px !important;
+    }
+    
+    /* Reduz a largura da lista de sugestões */
+    .leaflet-control-search .search-tooltip {
+        min-width: 250px !important;
+    }
+}
+
+/* =========================================
+   4. BOTÃO (NAVICON)
+   ========================================= */
+.navicon {
+    position: absolute;
+    top: 0; right: 0; width: 52px; height: 52px;
+    cursor: pointer; z-index: 2000;
+    display: flex; justify-content: center; align-items: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.3s;
+}
+
+.navicon div {
+    position: relative; width: 20px; height: 2px;
+    background: rgba(0, 0, 0, 0.87);
+    transition: all 0.3s ease-in-out;
+}
+
+.navicon div:before, .navicon div:after {
+    display: block; content: ""; width: 20px; height: 2px;
+    background: rgba(0, 0, 0, 0.87); position: absolute;
+    transition: all 0.3s ease-in-out;
+}
+.navicon div:before { top: -7px; }
+.navicon div:after { top: 7px; }
+
+/* =========================================
+   5. CONTEÚDO
+   ========================================= */
+.leaflet-control-layers-list {
+    display: flex !important; flex-direction: column;
+    min-width: 260px; padding: 10px 10px 10px 15px; margin-top: 50px;
+    max-height: 80vh; overflow-y: auto;
+}
+.leaflet-control-layers-overlays { order: 1; padding-bottom: 10px; }
+.leaflet-control-layers-separator { order: 2; border-top: 1px solid #ccc; margin: 8px 0; display: block !important; }
+.leaflet-control-layers-base { order: 3; }
+
+/* =========================================
+   6. GRUPOS & ITENS
+   ========================================= */
+.leaflet-control-layers-group { margin-top: 5px; margin-bottom: 8px; display: block !important; }
+.leaflet-control-layers-group-name:empty { display: none !important; }
+
+.leaflet-control-layers-group-name {
+    display: flex !important; align-items: center; background: #e9ecef;
+    padding: 8px 10px; font-weight: 700; color: #495057; cursor: pointer;
+    border-radius: 4px; border: 1px solid #ced4da; user-select: none; font-size: 13px;
+    position: relative; transition: background-color 0.2s; min-height: 20px;
+}
+.leaflet-control-layers-group-name:hover { background-color: #dee2e6; }
+.leaflet-control-layers-group-name::before {
+    content: "▼"; display: inline-block; margin-right: 8px; font-size: 0.7em; color: #6c757d;
+    transition: transform 0.2s ease; transform: rotate(-90deg);
+}
+
+.leaflet-control-layers-group label:not(.leaflet-control-layers-group-label) { display: none !important; }
+.leaflet-control-layers-group.aberto label:not(.leaflet-control-layers-group-label) {
+    display: flex !important; align-items: center; padding-left: 12px; margin-left: 8px;
+    border-left: 2px solid #dee2e6; padding-top: 2px; padding-bottom: 2px; margin-top: 2px;
+}
+.leaflet-control-layers-group.aberto .leaflet-control-layers-group-name::before { transform: rotate(0deg); }
+
+.leaflet-control-layers-overlays > label { margin-bottom: 2px; padding: 2px 5px; display: flex !important; align-items: center; }
+.leaflet-control-layers input[type="checkbox"] { margin-right: 8px; cursor: pointer; }
+.leaflet-control-layers label:hover { background-color: #f8f9fa; border-radius: 3px; cursor: pointer; }
+
+/* =================================================================
+   7. COMPORTAMENTO: DESKTOP vs MOBILE
+   ================================================================= */
+@media (hover: hover) {
+    .leaflet-control-layers:hover {
+        -webkit-clip-path: circle(150% at calc(100% - 26px) 26px);
+        clip-path: circle(150% at calc(100% - 26px) 26px);
+    }
+    .leaflet-control-layers:hover .navicon { opacity: 0; pointer-events: none; }
+}
+
+.leaflet-control-layers.is-open {
+    -webkit-clip-path: circle(150% at calc(100% - 26px) 26px);
+    clip-path: circle(150% at calc(100% - 26px) 26px);
+}
+
+.leaflet-control-layers.is-open .navicon div { background: transparent !important; }
+.leaflet-control-layers.is-open .navicon div:before { top: 0; transform: rotate(45deg); }
+.leaflet-control-layers.is-open .navicon div:after { top: 0; transform: rotate(-45deg); }
+
+/* =========================================
+   8. ESTILO DOS CLUSTERS (AGRUPAMENTOS)
+   ========================================= */
+.marker-cluster { background-clip: padding-box; border-radius: 20px; }
+.marker-cluster div {
+    width: 30px; height: 30px; margin-left: 5px; margin-top: 5px;
+    text-align: center; border-radius: 15px; font: 12px "Helvetica Neue", Arial, Helvetica, sans-serif;
+    color: #333; font-weight: bold; display: flex; justify-content: center; align-items: center;
+}
+.marker-cluster span { line-height: 30px; }
+.marker-cluster-small { background-color: rgba(181, 226, 140, 0.6); }
+.marker-cluster-small div { background-color: rgba(110, 204, 57, 0.6); }
+.marker-cluster-medium { background-color: rgba(241, 211, 87, 0.6); }
+.marker-cluster-medium div { background-color: rgba(240, 194, 12, 0.6); }
+.marker-cluster-large { background-color: rgba(253, 156, 115, 0.6); }
+.marker-cluster-large div { background-color: rgba(241, 128, 23, 0.6); }
+
+/* =========================================
+   9. POPUP SEMPRE NO TOPO
+   ========================================= */
+.leaflet-popup-pane { z-index: 10000 !important; }
+.custom-popup .leaflet-popup-content-wrapper { background: white; box-shadow: 0 3px 14px rgba(0,0,0,0.4); }
+
+/* =========================================
+   10. EFEITO HOLOGRÁFICO (POLÍGONOS)
+   ========================================= */
+
+/* Define a animação de pulso neon */
+@keyframes hologramPulse {
+    0% {
+        stroke: #00ffff;         /* Ciano */
+        stroke-width: 2px;
+        fill-opacity: 0.2;
+        filter: drop-shadow(0 0 2px rgba(0, 255, 255, 0.5));
+    }
+    50% {
+        stroke: #ffffff;         /* Branco (Brilho máximo) */
+        stroke-width: 4px;
+        fill-opacity: 0.5;
+        filter: drop-shadow(0 0 15px rgba(0, 255, 255, 1)); /* Brilho Neon */
+    }
+    100% {
+        stroke: #00ffff;
+        stroke-width: 2px;
+        fill-opacity: 0.2;
+        filter: drop-shadow(0 0 2px rgba(0, 255, 255, 0.5));
+    }
+}
+
+/* Classe que será injetada via Javascript */
+.leaflet-interactive.hologram-effect {
+    animation: hologramPulse 1.5s infinite ease-in-out !important;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke; /* Mantém a borda bonita ao dar zoom */
+}
+
+/* =========================================
+   11. REMOVER O QUADRADO DE FOCO (Correção do Tooltip)
+   ========================================= */
+/* Remove a borda padrão que o navegador cria ao clicar em vetores interativos */
+path.leaflet-interactive:focus {
+    outline: none !important;
+}
+
+/* Garante que grupos de camadas também não peguem foco */
+.leaflet-container :focus {
+    outline: none !important;
+}
+
+/* Remove o flash azul de toque em celulares */
+.leaflet-interactive {
+    -webkit-tap-highlight-color: transparent !important;
+    outline: none !important;
+}
+
+/* =========================================
+   12. CARROSSEL DE IMAGENS (POPUP)
+   ========================================= */
+.popup-carousel-container {
+    position: relative;
+    width: 100%;
+    height: 180px; /* Altura fixa para as fotos */
+    overflow: hidden;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    background: #f0f0f0;
+}
+
+/* A trilha que segura todas as imagens lado a lado */
+.popup-carousel-track {
+    display: flex;
+    transition: transform 0.4s ease-in-out;
+    height: 100%;
+    width: 100%;
+}
+
+.popup-carousel-img {
+    min-width: 100%; /* Cada imagem ocupa 100% da largura do container */
+    height: 100%;
+    object-fit: cover; /* Corta a imagem para preencher sem esticar */
+    display: block;
+    cursor: pointer;
+}
+
+/* Botões Anterior/Próximo */
+.carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    border: none;
+    cursor: pointer;
+    padding: 8px 12px;
+    font-size: 14px;
+    z-index: 10;
+    border-radius: 50%;
+    transition: background 0.2s;
+    user-select: none;
+    outline: none;
+}
+.carousel-btn:hover { background: rgba(0, 0, 0, 0.9); }
+.carousel-btn.prev { left: 5px; }
+.carousel-btn.next { right: 5px; }
+
+/* Contador (ex: 1/3) */
+.carousel-counter {
+    position: absolute;
+    bottom: 5px; right: 5px;
+    background: rgba(0,0,0,0.5);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    pointer-events: none;
+}
+
+/* =========================================
+   14. MODAL GALERIA TELA CHEIA (Atualizado para Zoom)
+   ========================================= */
+.gallery-overlay {
+    display: none; position: fixed; z-index: 20000; left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(5px);
+}
+.close-modal {
+    position: absolute; top: 20px; right: 30px; color: #fff;
+    font-size: 45px; font-weight: 300; cursor: pointer; z-index: 20002;
+    transition: 0.3s; line-height: 1;
+}
+.close-modal:hover { color: #ff4d4d; transform: rotate(90deg); }
+
+.gallery-container {
+    position: relative; width: 100%; height: 100%; /* Ocupa tudo para facilitar o zoom */
+    margin: 0; display: flex; justify-content: center; align-items: center;
+    overflow: hidden; /* Impede que a imagem saia da tela ao dar zoom */
+}
+
+.gallery-slides {
+    width: 100%; height: 100%; position: relative;
+    background: transparent; /* Fundo transparente */
+}
+
+/* O Container do Slide */
+.gallery-slide {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; justify-content: center; align-items: center; /* Centraliza a img */
+    opacity: 0; 
+    transition: opacity 0.5s ease-in-out; 
+    z-index: 1;
+    pointer-events: none; /* Deixa clicar através dos slides invisíveis */
+}
+
+.gallery-slide.active { 
+    opacity: 1; 
+    z-index: 2; 
+    pointer-events: auto; /* Reativa cliques no slide visível */
+}
+
+/* A IMAGEM REAL (Para permitir Zoom/Arrastar) */
+.gallery-slide img {
+    max-width: 100%; 
+    max-height: 100%;
+    object-fit: contain;
+    
+    /* O SEGREDO DO ZOOM NO CENTRO: */
+    transform-origin: center center;
+    
+    user-select: none; 
+    touch-action: none; 
+    cursor: grab;
+    will-change: transform; /* Melhora performance */
+    transition: transform 0.1s linear; /* Deixa o scroll do mouse suave */
+}
+
+.gallery-slide img:active {
+    cursor: grabbing;
+}
+
+/* Bolinhas Tela Cheia */
+.gallery-dots {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    z-index: 20001; display: flex; gap: 15px; padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.1); border-radius: 50px;
+}
+.gallery-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.4); cursor: pointer; transition: all 0.3s;
+    border: 2px solid transparent;
+}
+.gallery-dot.active {
+    background-color: #00ffff; width: 18px; height: 18px;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+    animation: border-transform 3s linear infinite alternate;
+}
+
+/* =========================================
+   15. MINI GALERIA NO POPUP (Correção: Retângulo Arredondado)
+   ========================================= */
+
+/* Container da Imagem no Popup */
+.mini-gallery-container {
+    position: relative;
+    width: 260px;  /* Um pouco mais largo para ver melhor */
+    height: 160px; /* Altura boa para o popup */
+    margin: 0 auto 10px auto; /* Centralizado */
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    
+    /* Visual: Retângulo com bordas arredondadas (Não é mais bolha) */
+    border-radius: 12px;
+    border: 2px solid #fff; 
+    background: #000; /* Fundo preto caso a imagem demore */
+    z-index: 1;
+}
+
+/* Slides dentro do Popup (Sobrepostos) */
+.mini-gallery-slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    
+    /* Garante que a imagem cubra tudo sem distorcer */
+    background-size: cover; 
+    background-position: center;
+    
+    opacity: 0; /* Começa invisível */
+    transition: opacity 0.8s ease-in-out; /* Transição Suave */
+}
+
+/* Classe que torna a imagem visível */
+.mini-gallery-slide.active {
+    opacity: 1;
+}
+
+/* Bolinhas do Popup */
+.mini-gallery-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.mini-dot {
+    width: 6px; height: 6px;
+    background: #ccc;
+    border-radius: 50%;
+    transition: all 0.3s;
+}
+
+.mini-dot.active {
+    background: #007bff; /* Azul */
+    transform: scale(1.4);
+}
+
+/* =========================================
+   16. ESTILO MODERNO DO POPUP (CARD)
+   ========================================= */
+
+/* O Balão Branco Principal */
+.leaflet-popup-content-wrapper {
+    background: #ffffff;
+    color: #333;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    padding: 0;
+    border: none;
+    padding-top: 40px;
+    padding-bottom: 10px;
+    margin-bottom: 0 !important;
+}
+
+/* Container do triângulo - CENTRALIZAÇÃO FORÇADA */
+.leaflet-popup-tip-container {
+    width: 40px !important; /* Largura fixa para cálculo preciso */
+    height: 20px !important;
+    position: absolute;      /* Garante que fique fora do fluxo */
+    left: 50% !important;    /* Empurra para o meio */
+    margin-left: -20px !important; /* Recua metade da largura (20px) para centralizar exato */
+    overflow: hidden;
+    pointer-events: none;
+    margin-top: -1px !important; /* Pequeno ajuste para colar no balão */
+}
+
+/* A pontinha do balão (Seta) */
+.leaflet-popup-tip {
+    width: 17px !important;
+    height: 17px !important;
+    background: #ffffff;
+    
+    /* Centraliza o quadrado dentro do container de 40px */
+    margin: -10px auto 0 auto !important; 
+    
+    /* Apenas rotaciona, sem translations laterais */
+    transform: rotate(45deg) !important;
+    
+    /* Mantém a sombra igual ao balão para parecer uma peça única */
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* Área interna do conteúdo */
+.leaflet-popup-content {
+    margin: -35px 15px 15px 15px !important;
+    line-height: 1.5;
+    font-family: "Segoe UI", "Poppins", sans-serif;
+    min-width: 260px;
+}
+
+/* === BOTÃO DE FECHAR (X) === */
+.leaflet-popup-close-button {
+    width: 28px !important;
+    height: 28px !important;
+    line-height: 28px !important;
+    border-radius: 50%;
+    background: #f0f0f0 !important;
+    color: #555 !important;
+    font-size: 18px !important;
+    font-weight: bold;
+    top: 8px !important;
+    right: 8px !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none !important;
+    z-index: 2000;
+    pointer-events: auto;
+}
+
+.leaflet-popup-close-button:hover {
+    background: #ff4d4d !important;
+    color: white !important;
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* Ajuste do span interno */
+.leaflet-popup-close-button span {
+    display: block;
+    margin-top: -1px;
+}
+
+/* === TABELA DE DADOS (ZEBRADA E LIMPA) === */
+.leaflet-popup-content table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 10px;
+    font-size: 13px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.leaflet-popup-content td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+}
+
+/* Coluna da Esquerda (Rótulos) */
+.leaflet-popup-content td:first-child {
+    font-weight: 600;
+    color: #555;
+    background-color: #fcfcfc;
+    width: 40%;
+    border-right: 1px solid #eee;
+}
+
+/* Coluna da Direita (Valores) */
+.leaflet-popup-content td:last-child {
+    color: #000;
+    font-weight: 500;
+}
+
+/* Efeito Zebrado (Linhas alternadas) */
+.leaflet-popup-content tr:nth-child(even) td {
+    background-color: #f8f9fa;
+}
+
+/* Última linha sem borda embaixo */
+.leaflet-popup-content tr:last-child td {
+    border-bottom: none;
+}
+
+/* === BARRA DE ROLAGEM PERSONALIZADA (Scrollbar) === */
+.leaflet-popup-content > div::-webkit-scrollbar {
+    width: 6px;
+}
+
+.leaflet-popup-content > div::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+    margin-top: 40px;
+    margin-bottom: 5px;
+}
+
+.leaflet-popup-content > div::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+}
+
+.leaflet-popup-content > div::-webkit-scrollbar-thumb:hover {
+    background: #bbb;
+}
+
+/* Ajuste do Container da Imagem (Mini Galeria) */
+.mini-gallery-container {
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    width: 100%;
+    max-width: 280px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+/* =========================================
+   17. BOTÃO ANM (MINERAÇÃO) E SIDEBAR
+   ========================================= */
+
+/* O Botão Verde Flutuante */
+.anm-search-btn {
+    position: absolute;
+    /* Ajuste Fino para alinhar com a grade de 52px + 10px de margem */
+    top: 80px; 
+    right: 10px; 
+    
+    width: 48px;
+    height: 48px;
+    
+    background-color: #35853a; 
+    border-radius: 50%;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+    cursor: pointer;
+    z-index: 800; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Ícone de Lupa (SVG Branco) */
+.anm-search-btn::after {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 24px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white' width='24px' height='24px'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    transition: transform 0.4s;
+}
+
+.anm-search-btn:hover {
+    background-color: #2d7032; /* Verde escuro no hover */
+    transform: scale(1.05); /* Pequeno efeito de clique */
+}
+
+/* --- ESTADO ABERTO (Empurrado pelo Menu) --- */
+.anm-search-btn.open {
+    /* Empurra para a esquerda (400px do menu + 10px margem) */
+    right: 420px; 
+    
+    background-color: #d32f2f; /* Vermelho */
+    
+    /* Z-INDEX ALTO quando aberto para ficar NA FRENTE do menu se ele estiver aberto */
+    z-index: 3000; 
+}
+
+/* Transforma a lupa em X girando e trocando ícone */
+.anm-search-btn.open::after {
+    /* Ícone de X branco */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white' width='24px' height='24px'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
+    transform: rotate(90deg);
+}
+
+/* O MENU LATERAL (Sidebar) */
+.anm-sidebar {
+    position: fixed;
+    top: 0;
+    right: -450px; /* Escondido */
+    width: 400px;
+    height: 100vh;
+    background: white;
+    
+    /* Z-Index entre o mapa e o botão aberto */
+    z-index: 2500; 
+    
+    box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+    transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    display: flex;
+    flex-direction: column;
+}
+
+.anm-sidebar.open {
+    right: 0;
+}
+
+.anm-sidebar iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* Responsivo */
+@media (max-width: 600px) {
+    .anm-sidebar { width: 100%; right: -100%; }
+    .anm-search-btn.open { 
+        right: 20px; top: 20px; 
+    }
+}
+
+/* Botão de Opções (3 pontos) */
+.layer-options-btn {
+    float: right;
+    cursor: pointer;
+    padding: 0 8px;
+    font-weight: bold;
+    font-size: 16px;
+    color: #666;
+    border-radius: 3px;
+    margin-left: 10px;
+}
+
+.layer-options-btn:hover {
+    background: #e0e0e0;
+    color: #000;
+}
+
+/* ============================================================ */
+/* EFEITO: MOSTRAR 3 PONTOS APENAS NO HOVER (SOMENTE NO PC)     */
+/* ============================================================ */
+@media (hover: hover) and (pointer: fine) {
+    /* Esconde por padrão em telas com mouse */
+    .leaflet-control-layers-overlays label .layer-options-btn {
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+    /* Mostra quando o mouse passar por cima da camada (junto com o fundo cinza) */
+    .leaflet-control-layers-overlays label:hover .layer-options-btn {
+        opacity: 1;
+    }
+}
+
+/* ============================================================ */
+/* ESTILOS DO MENU DE DOWNLOAD E INFORMAÇÕES                    */
+/* ============================================================ */
+.download-dropdown {
+    position: fixed;
+    background: white;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    border-radius: 5px;
+    z-index: 10000;
+    padding: 5px 0;
+    font-family: Arial, sans-serif;
+    display: none;
+    min-width: 170px;
+}
+
+/* Itens que podem ser clicados (Downloads) */
+.download-dropdown .dl-item {
+    padding: 8px 15px;
+    cursor: pointer;
+    color: #333;
+    font-size: 13px;
+}
+
+.download-dropdown .dl-item:hover {
+    background: #f4f4f4;
+    color: #007bff;
+}
+
+/* Cabeçalhos (BAIXAR DADOS / INFORMAÇÕES) */
+.download-dropdown .dl-header {
+    font-weight: bold; 
+    font-size: 11px; 
+    color: #999; 
+    padding: 6px 15px;
+    pointer-events: none;
+}
+
+/* Textos de Informação (Fonte, Data, etc) - Não clicáveis */
+.download-dropdown .info-item {
+    padding: 4px 15px 6px 15px; 
+    font-size: 12px; 
+    cursor: default; 
+    color: #555;
+    white-space: normal; 
+    line-height: 1.4;
+}
+
+/* ============================================================ */
+/* BARRA SUPERIOR E LAYOUT GERAL                                */
+/* ============================================================ */
+body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: 'Montserrat', Arial, sans-serif; }
+
+.topbar {
+    background-color: #1351B4 !important; /* Azul SEPLAN */
+    color: white;
+    padding: 0 20px !important; 
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 84px !important; /* Espessura robusta de 84px para PC */
+    z-index: 3000; 
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.topbar-left { 
+    flex: 1; 
+    display: flex; 
+    align-items: center; 
+    justify-content: flex-start; 
+    min-width: 0; /* Evita que a barra quebre em telas menores */
+}
+
+/* Nova estrutura da caixa da direita */
+.topbar-right { 
+    flex: 1; 
+    display: flex; 
+    align-items: center; 
+    justify-content: flex-end; /* Empurra os logos para o final da direita */
+    gap: 15px; 
+    padding-right: 7px; /* Troquei margin por padding para manter a matemática do centro perfeita */
+    min-width: 0;
+}
+
+/* Título centralizado inteligente (sem usar position absolute) */
+.topbar-center {
+    flex: 0 1 auto;
+    text-align: center;
+    padding: 0 15px;
+    
+    /* Prevenção: Se a tela encolher, o título ganha "..." no final e não encavala */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#project-title {
+    font-size: 20px !important; 
+}
+
+/* ============================================================ */
+/* BOTÃO DO MENU LATERAL (HAMBÚRGUER ANIMADO)                   */
+/* ============================================================ */
+#toggleMenu.navicon-topbar {
+    background-color: transparent;
+    border: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    margin-right: 15px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* A linha do meio */
+#toggleMenu.navicon-topbar div {
+    position: relative; 
+    width: 24px; 
+    height: 2px;
+    background: white; /* Cor branca para combinar com a barra */
+    transition: all 0.3s ease-in-out;
+}
+
+/* As linhas de cima e de baixo */
+#toggleMenu.navicon-topbar div:before, 
+#toggleMenu.navicon-topbar div:after {
+    display: block; 
+    content: ""; 
+    width: 24px; 
+    height: 2px;
+    background: white; 
+    position: absolute;
+    transition: all 0.3s ease-in-out;
+}
+#toggleMenu.navicon-topbar div:before { top: -8px; }
+#toggleMenu.navicon-topbar div:after { top: 8px; }
+
+/* ESTADO ABERTO: Transforma em "X" */
+#toggleMenu.navicon-topbar.is-active div { 
+    background: transparent !important; /* Esconde a linha do meio */
+}
+#toggleMenu.navicon-topbar.is-active div:before { 
+    top: 0; 
+    transform: rotate(45deg); /* Gira a de cima */
+}
+#toggleMenu.navicon-topbar.is-active div:after { 
+    top: 0; 
+    transform: rotate(-45deg); /* Gira a de baixo */
+}
+
+/* ============================================================ */
+/* ESTILO ORIGINAL DO BOTÃO "VOLTAR"                            */
+/* ============================================================ */
+.seplan-apps-bar__site-button {
+    display: flex;
+    background-color: #f0f0f0;
+    color: #2c3e50;
+    padding: 0 16px;
+    border-radius: 4px;
+    font-size: .90rem;
+    font-weight: 600;
+    height: 36px; /* Ajustado para a barra mais alta */
+    text-decoration: none;
+    transition: background-color .2s;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+}
+.seplan-apps-bar__site-button .button-icon {
+    display: none;
+    font-size: 1.5em;
+    line-height: 1;
+}
+.seplan-apps-bar__site-button:hover {
+    background-color: #e0e0e0;
+    color: #2c3e50;
+}
+
+/* ============================================================ */
+/* LOGOS E MAPA                                                 */
+/* ============================================================ */
+/* A caixa que segura as logos agora controla o espaçamento geral */
+.topbar-right { 
+    display: flex; 
+    align-items: center; 
+    gap: 15px; /* Espaço padronizado entre TODAS as logos automaticamente */
+    margin-right: 200px; /* Empurra o bloco inteiro de logos para a esquerda */
+}
+
+/* Única classe para qualquer logo */
+.logo {
+    height: 60px !important; 
+    width: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    
+}
+
+/* O mapa começa EXATAMENTE no fim dos 84px e respeita o tamanho da tela */
+#map {
+    position: absolute;
+    top: 84px !important; 
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: calc(100vh - 84px) !important; /* Altura exata da tela menos a barra */
+    z-index: 1;
+}
+
+/* ============================================================ */
+/* MENU LATERAL (SIDEBAR)                                       */
+/* ============================================================ */
+.sidebar {
+    position: fixed;
+    top: 84px; /* Acompanha a barra superior de 84px */
+    left: 0;
+    width: 0;
+    height: calc(100vh - 84px); /* Pega todo o resto da tela */
+    background-color: #1351B4; 
+    transition: width 0.3s ease;
+    overflow-x: hidden;
+    z-index: 1001; 
+    padding-top: 10px;
+}
+
+.sidebar.expandido { width: 200px; }
+.sidebar ul { list-style: none; padding: 0; margin: 0; }
+.sidebar li { padding: 0; }
+
+.sidebar a {
+    text-decoration: none;
+    color: white;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.3s ease;
+    gap: 10px;
+}
+
+.sidebar img { width: 24px; min-width: 24px; margin-left: 5px; }
+.sidebar:not(.expandido) a span { display: none; }
+
+.sidebar-bottom {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+}
+
+.sidebar-bottom a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    color: white;
+    text-decoration: none;
+    gap: 10px;
+}
+
+/* ============================================================ */
+/* TELA DE CARREGAMENTO (LOADER)                                */
+/* ============================================================ */
+#loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #ffffff; 
+    z-index: 4000; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.5s ease;
+}
+
+.loader-container { position: relative; width: 120px; height: 120px; }
+.loader-logo { width: 100%; height: 100%; border-radius: 10px; z-index: 2; position: absolute; top: 0; left: 0; object-fit: contain; }
+.loader-bar {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 4px solid #e0e0e0; 
+    border-top: 4px solid #1351B4; 
+    animation: spin 0.8s linear infinite;
+    z-index: 1;
+    box-sizing: border-box;
+}
+
+@keyframes spin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ============================================================ */
+/* CORREÇÃO DOS CONTROLES DO MAPA (ZOOM, MENU, BUSCA)           */
+/* ============================================================ */
+.leaflet-top {
+    z-index: 2500 !important; 
+    margin-top: 10px !important; /* 84px da barra superior + 10px de respiro */
+}
+
+.leaflet-bottom {
+    z-index: 1000 !important;
+    margin-bottom: 0px !important;
+}
+
+.leaflet-control-attribution {
+    z-index: 900 !important;
+    position: relative;
+}
+
+.leaflet-control-layers {
+    z-index: 2000 !important; 
+}
+
+/* ============================================================ */
+/* POPUPS DE INFORMAÇÃO (SOBRE, FONTES, INSTRUÇÕES)             */
+/* ============================================================ */
+#popup-fontes, #popup-sobre, #popup-instrucoes {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    display: none;
+    z-index: 4500; 
+    background-color: rgba(0,0,0,0.5);
+}
+
+#popup-fontes { align-items: center; justify-content: center; }
+
+.popup-content {
+    background-color: #ffffff;
+    color: #333;
+    padding: 20px;
+    max-width: 300px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.popup-central {
+    max-width: 400px;
+    margin: 100px auto; 
+    position: relative;
+    max-height: 75vh;
+    overflow-y: auto;
+}
+
+.popup-content h3 { margin-top: 0; }
+.popup-content button {
+    margin-top: 15px;
+    background-color: #1351B4; 
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+}
+
+/* ============================================================ */
+/* OCULTAR TÍTULO EM TELAS MÉDIAS (Evitar sobreposição)         */
+/* ============================================================ */
+@media (max-width: 1460px) {
+    .topbar-center {
+        display: none !important;
+    }
+}
+/* ============================================================ */
+/* RESPONSIVIDADE (Celular)                                     */
+/* ============================================================ */
+@media (max-width: 600px) {
+    .topbar { height: 64px !important; padding: 0 10px !important; } /* 64px para celular */
+    
+    /* Regra para corrigir o mapa cortado no celular (DVH = Viewport Dinâmico) */
+    #map { 
+        top: 64px !important; 
+        height: calc(100vh - 64px) !important;
+        height: calc(100dvh - 64px) !important; 
+    }
+    
+    .sidebar { top: 64px; height: calc(100vh - 64px); }
+    .leaflet-top { margin-top: 10px !important; } /* Acompanha a redução no celular */
+    
+    .topbar-right {
+        padding-right: 0 !important; 
+        margin-right: 0 !important;
+        gap: 5px; /* Deixa os ícones um pouquinho mais juntos no celular */
+    }
+    
+    .logo, .logo-sumer { 
+        height: 40px !important; 
+        margin-left: 5px !important; 
+        margin-right: 0 !important; 
+    }
+    
+    .topbar-center { position: static; transform: none; margin-left: 10px; }
+    #project-title { font-size: 16px !important; }
+    
+    .seplan-apps-bar__site-button .button-text { display: none; }
+    .seplan-apps-bar__site-button .button-icon { display: inline; }
+    .seplan-apps-bar__site-button { font-size: .75rem; padding: 0 10px; height: 28px; margin-right: 5px; }
+
+    /* LÓGICA MÁGICA: Esconde o título do mapa se houver um SEGUNDO ícone na direita */
+    .topbar:has(.topbar-right img:nth-child(2)) .topbar-center {
+        display: none !important;
+    }
+}

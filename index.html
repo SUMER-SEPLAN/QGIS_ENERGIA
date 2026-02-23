@@ -1,177 +1,137 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-  <meta charset="UTF-8">
-  <title>MAPA GEOELÉTRICO DO PIAUÍ</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="images/dados_pi.png" type="image/png">
-  <link rel="stylesheet" href="css/estilo.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="icon" type="image/png" href="icones/flavicon.png">
+    <link rel="shortcut icon" href="#">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-groupedlayercontrol/0.6.1/leaflet.groupedlayercontrol.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-search@3.0.0/dist/leaflet-search.min.css" />
+    
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  
 
- <!-- Barra superior -->
-  <header class="topbar">
-    <div class="topbar-left">
-      <button id="toggleMenu">☰</button>
-      <a href="https://dados.seplan.pi.gov.br/observatorio/energias-renovaveis/" class="seplan-apps-bar__site-button">
-      <span class="button-text">Voltar</span>
-        <span class="button-icon">⭠</span>
-      </a>
-</div>
-    <div class="topbar-right">
-      <img src="images/logo-cepro-white.svg" alt="Logo CEPRO" class="logo-sumer">
-      <img src="images/logo-sumer-white.svg" alt="Logo SUMER" class="logo-sumer">
-      <a href="https://www.seplan.pi.gov.br/" target="_blank" rel="noopener noreferrer">
-        <img src="images/logo-seplan-white.svg" alt="Logo SEPLAN" class="logo">
-      </a>
-      <!--img src="images/logo_cepro.png" alt="Logo CEPRO" class="logo-sumer"-->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button id="toggleMenu" class="navicon-topbar">
+                <div></div>
+            </button>
+            
+            <a href="https://sumer-seplan.github.io/todos_mapas/" class="seplan-apps-bar__site-button">
+                <span class="button-text">Voltar</span>
+                <span class="button-icon">⭠</span>
+            </a>
+        </div>
+
+        <div class="topbar-center">
+            <span id="project-title" style="font-weight: bold; font-size: 18px; letter-spacing: 1px;">Carregando...</span>
+        </div>
+
+        <div class="topbar-right">
+            <img src="icones/logo-cepro-white.svg" alt="Logo CEPRO" class="logo">
+            <img src="icones/logo-sumer-white.svg" alt="Logo SUMER" class="logo">
+            <img src="icones/logo-seplan-white.svg" alt="Logo SEPLAN" class="logo">
+        </div>
+    </header>
+
+    <nav class="sidebar">
+        <ul>
+            <li><a href="#" id="btn-sobre"><img src="icones/icon1.svg" alt=""><span>Sobre o projeto</span></a></li>
+            <li><a href="#" id="btn-fontes"><img src="icones/icon2.svg" alt=""><span>Fontes</span></a></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <a href="#" id="btn-instrucoes"><img src="icones/help.svg" alt=""><span>Instruções</span></a>
+        </div>
+    </nav>
+
+    <div id="loader">
+        <div class="loader-container">
+            <div class="loader-bar"></div>
+            <img src="icones/logo_circular.png" alt="Carregando..." class="loader-logo"> 
+        </div>
     </div>
-  </header>  
-  <!-- Menu lateral retrátil -->
-  <nav class="sidebar">
-    <ul>
-      <li><a href="#" id="btn-sobre"><img src="images/icon1.svg" alt=""><span>Sobre o projeto</span></a></li>
-      <!--li><a href="#" id="btn-legenda"><img src="images/legenda.svg" alt=""><span>Legenda</span></a></li-->
-      <li><a href="#" id="btn-fontes"><img src="images/icon2.svg" alt=""><span>Fontes</span></a></li>
-      <!-- Adicione mais se quiser -->
-    </ul>
-    <div class="sidebar-bottom">
-      <a href="#" id="btn-instrucoes"><img src="images/help.svg" alt=""><span>Instruções</span></a>
-      </div>
-  </nav>
 
-  <div id="loader">
-    <div class="loader-container">
-      <div class="loader-bar"></div> <!-- A animação circular por trás -->
-      <img src="images/logo_circular.png" alt="Logo" class="loader-logo"> <!-- O logo por cima -->
+    <div id="popup-fontes">
+        <div class="popup-content">
+            <h3>Fontes de Dados</h3>
+            <p>Este mapa foi construído com base em dados fornecidos por:</p>
+            <ul>
+                <li>Agência Nacional de Energia Elétrica (ANEEL), 2025</li>
+                <li>Instituto Brasileiro de Geografia e Estatística (IBGE), 2022</li>
+                <li>Operador Nacional do Sistema Elétrico (ONS), 2025</li>
+                <li>Equatorial Energia Piauí, 2024</li>
+                <li>Instituto Nacional de Pesquisas Espaciais (INPE), 2023</li>
+                <li>Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis (IBAMA), 2024</li>
+                <li>Instituto de Terras do Piauí (INTERPI), 2024</li>
+                <li>Global Wind Atlas, 2025</li>
+            </ul>
+            <button id="fechar-popup-fontes">Fechar</button>
+        </div>
     </div>
-  </div>
-</script>
-  <!-- Área do mapa -->
-  <main class="content">
-    <iframe src="mapa_qgis.html" frameborder="0"></iframe>
-  </main>
-
-  <!--<div id="legenda-container">
-    <img src="images/legenda_exemplo.png" alt="Legenda do mapa" id="legenda-img">
-  </div>
-  <div id="FEClimiteanual-container">
-    <img src="images/legendas_FEC_limite_anual.png" alt="Legenda do mapa" id="FEClimiteanual-img">
-  </div>
-  <div id="FECapuradoanual-container">
-    <img src="images/legendas_FEC_apurado_anual.png" alt="Legenda do mapa" id="FECapuradoanual-img">
-  </div>
-  <div id="DECapuradoanual-container">
-    <img src="images/legendas_DEC_apurado_anual.png" alt="Legenda do mapa" id="DECapuradoanual-img">
-  </div>
-  <div id="DEClimiteanual-container">
-    <img src="images/legendas_DEC_limite_anual.png" alt="Legenda do mapa" id="DEClimiteanual-img">
-  </div>
-  <div id="DGC-container">
-    <img src="images/legenda_DGC.png" alt="Legenda do mapa" id="DGC-img">
-  </div>-->
-
-  <div id="popup-fontes">
-    <div class="popup-content popup-content">
-      <h3>Fontes de Dados</h3>
-      <p>Este mapa foi construído com base em dados fornecidos por:</p>
-      <ul>
-        <li>Agência Nacional de Energia Elétrica (ANEEL), 2025</li>
-        <li>Instituto Brasileiro de Geografia e Estatística (IBGE), 2022</li>
-        <li>Operador Nacional do Sistema Elétrico (ONS), 2025</li>
-        <li>Equatorial Energia Piauí, 2024</li>
-        <li>Instituto Nacional de Pesquisas Espaciais (INPE), 2023</li>
-        <li>Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis (IBAMA), 2024</li>
-        <li>Instituto de Terras do Piauí (INTERPI), 2024</li>
-        <li>Global Wind Atlas, 2025</li>
-      </ul>
-      <button id="fechar-popup-fontes">Fechar</button>
+    
+    <div id="popup-sobre">
+        <div class="popup-content popup-central">
+            <h3>Sobre o Projeto</h3>
+            <p>Este mapa foi desenvolvido pela SEPLAN/PI através Superintendência de Mineração e Energias Renováveis (SUMER).</p>
+            <p>O projeto contou com apoio e revisão da Superintendência de Estudos Econômicos e Sociais do Piauí (CEPRO)</p>
+            <p>O mapa tem  como objetivo fornecer informações territorializadas sobre as fontes energéticas do estado do Piauí, promovendo a transparência e o acesso à informação.</p>
+            <p>O mapa interativo permite visualizar as localizações das fontes energéticas, facilitando o planejamento e a tomada de decisões.</p>
+            <p><b>Equipe técnica:</b></p>
+                <p><b><i>Desenvolvimento</i></b></p>
+                <p>Hizadora Lima</p>
+                <p>João Pedro Coelho Barbosa</p>
+                <p>Lucas Mendes da Silva</p>
+                <p>Luiz Alberto Vilarindo da Silva Filho</p>
+                <p><b><i>Apoio e revisão</i></b></p>
+                <p>Lohana dos Santos</p>
+                <p>Geovana Machado</p>
+                <p>Marcos Pereira da Silva</p>
+            <button id="fechar-popup-sobre">Fechar</button>
+        </div>
     </div>
-  </div>
-  
-  <div id="popup-sobre">
-    <div class="popup-content popup-central">
-      <h3>Sobre o Projeto</h3>
-      <p>Este mapa foi desenvolvido pela SEPLAN/PI através Superintendência de Mineração e Energias Renováveis (SUMER).</p>
-      <p>O projeto contou com apoio e revisão da Superintendência de Estudos Econômicos e Sociais do Piauí (CEPRO)</p>
-      <p>O mapa tem  como objetivo fornecer informações territorializadas sobre as fontes energéticas do estado do Piauí, promovendo a transparência e o acesso à informação.</p>
-      <p>O mapa interativo permite visualizar as localizações das fontes energéticas, facilitando o planejamento e a tomada de decisões.</p>
-      <p><b>Equipe técnica:</b></p>
-        <p><b><i>Desenvolvimento</i></b></p>
-        <p>Hizadora Lima</p>
-        <p>João Pedro Coelho Barbosa</p>
-        <p>Lucas Mendes da Silva</p>
-        <p>Luiz Alberto Vilarindo da Silva Filho</p>
-        <p><b><i>Apoio e revisão</i></b></p>
-        <p>Lohana dos Santos</p>
-        <p>Geovana Machado</p>
-        <p>Marcos Pereira da Silva</p>
 
-      <button id="fechar-popup-sobre">Fechar</button>
+    <div id="popup-instrucoes">
+        <div class="popup-content popup-central">
+            <h3>Instruções de Uso</h3>
+            <p>🗺️ Navegue pelo mapa utilizando o mouse ou touch.</p>
+            <p>🔍 Utilize a busca para localizar municípios ou pesquisar por coordenadas geográficas específicas.</p>
+            <p style="font-size: 12px; background: #f4f4f4; padding: 8px; border-radius: 4px; margin-top: -10px;">
+                <strong>Formato aceito:</strong> Latitude e Longitude em graus decimais (separados por vírgula).<br>
+                <strong>Exemplo:</strong> -5.0892, -42.8016
+            </p>
+            <p>📌 Clique nos ícones do mapa para visualizar mais informações.</p>
+            <button id="fechar-popup-instrucoes">Fechar</button>
+        </div>
     </div>
-  </div>
 
-  <div id="popup-instrucoes">
-    <div class="popup-content popup-central">
-      <h3>Instruções de Uso</h3>
-      <p>🗺️ Navegue pelo mapa utilizando o mouse ou touch.</p>
-      <p>➕/➖ Use os botões de zoom para ampliar ou reduzir a visualização.</p>
-      <p>📍 Abaixo do zoom é possível medir a distância dos pontos e áreas.</p>
-      <p>🔍 Utilize a busca para localizar municípios ou pesquisar por coordenadas específicas.</p>
-      <p>📌 Clique nos ícones do mapa para visualizar mais informações sobre cada ponto.</p>
-      <p>📊 Utilize a legenda para entender os gradientes de irradiação solar e velocidade dos ventos.</p>
-      <p>📞 Para mais informações, entre em contato com a SEPLAN/PI.</p>
-      <button id="fechar-popup-instrucoes">Fechar</button>
+    <div id="map"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/tokml@0.4.0/tokml.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-groupedlayercontrol/0.6.1/leaflet.groupedlayercontrol.min.js"></script>
+    <script src="https://unpkg.com/leaflet-search@3.0.0/dist/leaflet-search.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-hash/0.2.1/leaflet-hash.min.js"></script>
+    
+    <div id="gallery-modal" class="gallery-overlay">
+        <span class="close-modal" onclick="fecharGaleria()">&times;</span>
+        <div class="gallery-container">
+            <div id="gallery-slides" class="gallery-slides"></div>
+            <div id="gallery-dots" class="gallery-dots"></div>
+        </div>
     </div>
-  </div>
-<script>
-window.addEventListener('message', function(event) {
-    if (event.data === 'mostrar-legenda') {
-        document.getElementById('legenda-container').style.display = 'block';
-    }
-    if (event.data === 'esconder-legenda') {
-        document.getElementById('legenda-container').style.display = 'none';
-    }
-    if (event.data === 'esconder-loader') {
-        hideLoader();
-    }
-});
-</script>
-  <script src="js/loader.js"></script>
-  <script src="js/menu.js"></script>
-  <!--<script src="js/popup.js"></script>-->
-  <!-- Legendas -->
-  <!--<script>
-window.addEventListener('message', function(event) {
-    // Esconde todas as legendas primeiro
-    document.getElementById('legenda-container').style.display = 'none';
-    document.getElementById('FEClimiteanual-container').style.display = 'none';
-    document.getElementById('FECapuradoanual-container').style.display = 'none';
-    document.getElementById('DECapuradoanual-container').style.display = 'none';
-    document.getElementById('DEClimiteanual-container').style.display = 'none';
-    document.getElementById('DGC-container').style.display = 'none';
 
-    if (event.data === 'mostrar-legenda-solar' || event.data === 'mostrar-legenda-vento') {
-        document.getElementById('legenda-container').style.display = 'block';
-    }
-    if (event.data === 'mostrar-legenda-fec') {
-        document.getElementById('FEClimiteanual-container').style.display = 'block';
-    }
-    if (event.data === 'mostrar-legenda-fecap') {
-        document.getElementById('FECapuradoanual-container').style.display = 'block';
-    }
-    if (event.data === 'mostrar-legenda-decap') {
-        document.getElementById('DECapuradoanual-container').style.display = 'block';
-    }
-    if (event.data === 'mostrar-legenda-declim') {
-        document.getElementById('DEClimiteanual-container').style.display = 'block';
-    }
-    if (event.data === 'mostrar-legenda-dgc') {
-        document.getElementById('DGC-container').style.display = 'block';
-    }
-    // "esconder-legenda" já esconde todas acima
-});
-</script>-->
+    <script src="js/menu.js"></script>
+    <script src="js/map_init.js"></script>
+    <script src="js/layers_data.js"></script>
+    <script src="js/main.js"></script>
+
 </body>
 </html>

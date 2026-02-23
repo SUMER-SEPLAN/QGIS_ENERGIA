@@ -6,6 +6,9 @@ document.getElementById('toggleMenu').addEventListener('click', function () {
 
   // Alterna a classe da sidebar
   sidebar.classList.toggle('expandido');
+  
+  // NOVA LINHA AQUI: Ativa a animação do botão (Hambúrguer para X)
+  this.classList.toggle('is-active');
 
   const isExpandido = sidebar.classList.contains('expandido');
   const novaPosicao = isExpandido ? '210px' : '70px';
