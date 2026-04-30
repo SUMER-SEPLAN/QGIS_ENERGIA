@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<StyledLayerDescriptor xmlns="http://www.opengis.net/sld" xsi:schemaLocation="http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/StyledLayerDescriptor.xsd" xmlns:se="http://www.opengis.net/se" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1.0" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<StyledLayerDescriptor xmlns="http://www.opengis.net/sld" version="1.1.0" xmlns:se="http://www.opengis.net/se" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xlink="http://www.w3.org/1999/xlink" xsi:schemaLocation="http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/StyledLayerDescriptor.xsd">
   <NamedLayer>
     <se:Name>Operação - Solar</se:Name>
     <UserStyle>
@@ -11,12 +11,12 @@
             <se:Graphic>
               <!--Parametric SVG-->
               <se:ExternalGraphic>
-                <se:OnlineResource xlink:href="G:/Meu Drive/1. COORD. DE ESTUDOS E DADOS/Energia/QGIS_ENERGIA/mapas_qgis/icones novos/op_solar.svg?fill=%23e8718d&amp;fill-opacity=1&amp;outline=%23232323&amp;outline-opacity=1&amp;outline-width=0" xlink:type="simple"/>
+                <se:OnlineResource xlink:type="simple" xlink:href="G:/Meu Drive/1. COORD. DE ESTUDOS E DADOS/Energia/QGIS_ENERGIA/mapas_qgis/icones novos/op_solar.svg?fill=%23e8718d&amp;fill-opacity=1&amp;outline=%23232323&amp;outline-opacity=1&amp;outline-width=0"/>
                 <se:Format>image/svg+xml</se:Format>
               </se:ExternalGraphic>
               <!--Plain SVG fallback, no parameters-->
               <se:ExternalGraphic>
-                <se:OnlineResource xlink:href="G:/Meu Drive/1. COORD. DE ESTUDOS E DADOS/Energia/QGIS_ENERGIA/mapas_qgis/icones novos/op_solar.svg" xlink:type="simple"/>
+                <se:OnlineResource xlink:type="simple" xlink:href="G:/Meu Drive/1. COORD. DE ESTUDOS E DADOS/Energia/QGIS_ENERGIA/mapas_qgis/icones novos/op_solar.svg"/>
                 <se:Format>image/svg+xml</se:Format>
               </se:ExternalGraphic>
               <!--Well known marker fallback-->
