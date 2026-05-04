@@ -443,10 +443,6 @@ window.removerTagBusca = function(texto) {
     aplicarFiltroOfuscamento();
     if (window.aplicarFiltroMunicipios) window.aplicarFiltroMunicipios();
     
-    if (locaisSelecionados.length === 0) {
-        if (window.innerWidth <= 600) map.setView([-6.205, -42.922], 6); 
-        else map.setView([-6.569, -43.113], 6);
-    }
 };
 
 function atualizarTagsUI() {
