@@ -486,35 +486,64 @@ function aplicarFiltroOfuscamento() {
 
     for (let id in allLayers) {
         let layerData = allLayers[id];
-        if (!layerData.layer || !layerData.layer.eachLayer || layerData.config.isRaster) continue;
+        if (!layerData.layer || layerData.config.isRaster) continue;
 
-        layerData.layer.eachLayer(l => {
-            if (!l.feature || !l.feature.properties) return;
-            if (!temFiltroAtivo) {
-                let estiloBase = l.options.originalStyle || layerData.config.styleConfig?.defaultStyle || {};
-                if (l.setStyle) l.setStyle(estiloBase);
-                return; 
+        let isMunFilterLayer = !!layerData.config.munFilterEnabled;
+
+        // Se NÃO tem filtro ativo, apenas restaura o estilo original de todas as camadas
+        if (!temFiltroAtivo) {
+            if (layerData.layer.eachLayer) {
+                layerData.layer.eachLayer(l => {
+                    let estiloBase = l.options ? (l.options.originalStyle || layerData.config.styleConfig?.defaultStyle || {}) : {};
+                    if (l.setStyle) l.setStyle(estiloBase);
+                });
+            }
+            continue;
+        }
+
+        // --- DAQUI PARA BAIXO, EXISTE PELO MENOS UM MUNICÍPIO FILTRADO ---
+
+        // Se for a camada Global de Municípios, criamos a máscara a partir do dado BRUTO intacto
+        if (isMunFilterLayer) {
+            let rawData = layerData.layer._rawGeoJsonData;
+            if (!rawData || !rawData.features) continue;
+
+            let campoBusca = layerData.config.searchField;
+
+            // Oculta a camada vetorial comum para não dar conflito com a máscara
+            if (layerData.layer.eachLayer) {
+                layerData.layer.eachLayer(l => {
+                    if (l.setStyle) l.setStyle({ fillOpacity: 0, color: 'transparent', weight: 0 });
+                });
             }
 
-            let isSearchLayer = !!layerData.config.searchEnabled && !!layerData.config.searchField && !layerData.config.munFilterEnabled;
-            if (isSearchLayer) {
+            // Lê do GeoJSON original para garantir que acha o Piauí inteiro
+            rawData.features.forEach(feat => {
                 let match = false;
-                let valor = l.feature.properties[layerData.config.searchField];
-                if (valor) {
-                    let valorNorm = String(valor).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-                    match = locaisSelecionados.some(loc => String(loc).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() === valorNorm);
+                if (feat.properties) {
+                    let valor = feat.properties[campoBusca];
+                    if (valor) {
+                        let valorNorm = String(valor).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+                        match = locaisSelecionados.some(loc => String(loc).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() === valorNorm);
+                    }
                 }
 
-                if (l.setStyle) l.setStyle({ fillOpacity: 0, color: 'transparent', weight: 0 });
-                if (match) featuresDestaque.push(l.feature);
-                else featuresOfuscadas.push(l.feature);
-            } else {
-                let estiloBase = l.options.originalStyle || layerData.config.styleConfig?.defaultStyle || {};
-                if (l.setStyle) l.setStyle(estiloBase);
+                if (match) featuresDestaque.push(feat);
+                else featuresOfuscadas.push(feat);
+            });
+        } 
+        // Se for outra camada qualquer (ex: Pontos das Subestações), mantém o estilo normal delas
+        else {
+            if (layerData.layer.eachLayer) {
+                layerData.layer.eachLayer(l => {
+                    let estiloBase = l.options ? (l.options.originalStyle || layerData.config.styleConfig?.defaultStyle || {}) : {};
+                    if (l.setStyle) l.setStyle(estiloBase);
+                });
             }
-        });
+        }
     }
 
+    // Aplica as máscaras visualmente
     if (temFiltroAtivo) {
         if (featuresOfuscadas.length > 0) {
             maskLayerGroup.addLayer(L.geoJSON(featuresOfuscadas, { pane: 'pane-mask', style: { fillColor: '#ffffff', fillOpacity: 0.60, color: '#cccccc', weight: 1 }, interactive: false }));
@@ -591,7 +620,42 @@ function configurarControleBusca() {
 
     searchControl.on('search:locationfound', function(e) {
         searchControl.collapse();
-        if (e.text) adicionarTagBusca(e.text, e.layer);
+        if (e.text) {
+            let configAlvo = e.layer && e.layer.featureConfig ? e.layer.featureConfig : null;
+            
+            // SE FOR FILTRO GLOBAL (MUNICÍPIO): Usa a sua função original 
+            // que já cuida de dar o zoom adequado para a área e ativa a máscara branca
+            if (configAlvo && configAlvo.munFilterEnabled) {
+                adicionarTagBusca(e.text, e.layer);
+            } 
+            // SE FOR PONTO SIMPLES: Dá o zoom específico no ponto e abre apenas o popup dele
+            else {
+                map.flyTo(e.latlng, 16); 
+                
+                if (configAlvo) {
+                    let layerData = allLayers[configAlvo.id];
+                    if (layerData && layerData.layer && layerData.layer.eachLayer) {
+                        let encontrou = null;
+                        layerData.layer.eachLayer(l => {
+                            if (l.feature && l.feature.properties) {
+                                if (String(l.feature.properties[configAlvo.searchField]).trim() === e.text.trim()) {
+                                    encontrou = l;
+                                }
+                            }
+                        });
+                        if (encontrou) {
+                            if (layerData.layer.zoomToShowLayer) {
+                                layerData.layer.zoomToShowLayer(encontrou, function() {
+                                    encontrou.openPopup();
+                                });
+                            } else {
+                                encontrou.openPopup();
+                            }
+                        }
+                    }
+                }
+            }
+        }
     });
 }
 
@@ -753,15 +817,21 @@ async function carregarDadosReais(layerLeaflet, config) {
             return finalStyle;
         };
 
-        if (config.searchEnabled && config.searchField && !config.munFilterEnabled) {
+        if (config.searchEnabled && config.searchField) { 
             const searchFeatures = geojsonData.features.map(f => {
                 const searchableFeat = JSON.parse(JSON.stringify(f));
                 searchableFeat.properties.SEARCH_LABEL = f.properties[config.searchField] || "";
                 return searchableFeat;
             });
             const searchGeoJson = L.geoJSON(searchFeatures, {
-                pointToLayer: (f, ll) => { return L.circleMarker(ll, { radius: 0, stroke: false, fill: false, interactive: false, pane: 'shadowPane' }); },
-                style: { opacity: 0, fillOpacity: 0 }
+                pointToLayer: (f, ll) => {
+                    return L.circleMarker(ll, { radius: 0, stroke: false, fill: false, interactive: false, pane: 'shadowPane' });
+                },
+                // ADICIONADO: onEachFeature garante que polígonos (municípios) também recebam a identificação
+                onEachFeature: (feature, layer) => {
+                    layer.featureConfig = config; 
+                },
+                style: { opacity: 0, fillOpacity: 0, color: 'transparent', weight: 0 }
             });
             searchLayerGroup.addLayer(searchGeoJson);
         }
