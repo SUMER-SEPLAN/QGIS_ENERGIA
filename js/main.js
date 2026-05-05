@@ -215,7 +215,8 @@ async function iniciarAtlas() {
                 reordenarMenuVisualmente(listaConfig);
                 restaurarEstadoGrupos();
                 configurarClicksGrupos();
-                adicionarIconesMenuCamadas(); 
+                adicionarIconesMenuCamadas();
+                atualizarCoresDosGrupos(); 
             }
             const newContainer = this._container.querySelector('.leaflet-control-layers-list');
             if (newContainer) newContainer.scrollTop = lastScrollPos;
@@ -288,6 +289,7 @@ async function iniciarAtlas() {
                 });
             }
             atualizarLegenda();
+            atualizarCoresDosGrupos();
         });
 
         map.on('overlayremove', function(e) {
@@ -307,6 +309,7 @@ async function iniciarAtlas() {
                 }, 0);
             }
             atualizarLegenda();
+            atualizarCoresDosGrupos();
         });
 
         setTimeout(() => {
@@ -963,6 +966,31 @@ function configurarPopupLimpo(feature, layer, camposPermitidos) {
         if (dadosEncontrados > 0 || htmlImagens !== "") layer.bindPopup(html, { maxWidth: 320, className: 'custom-popup', closeButton: true, autoPan: true });
     }
 }
+
+window.atualizarCoresDosGrupos = function() {
+    // Pega todos os grupos do menu
+    const grupos = document.querySelectorAll('.leaflet-control-layers-group');
+    
+    grupos.forEach(grupo => {
+        const titulo = grupo.querySelector('.leaflet-control-layers-group-name');
+        if (!titulo) return;
+
+        // Verifica todas as caixinhas de seleção dentro deste grupo
+        const checkboxes = grupo.querySelectorAll('input[type="checkbox"]');
+        let temAtivo = false;
+        
+        checkboxes.forEach(chk => {
+            if (chk.checked) temAtivo = true;
+        });
+        
+        // Se tiver pelo menos um ativo, pinta de azul. Se não, tira a cor.
+        if (temAtivo) {
+            titulo.classList.add('grupo-ativo');
+        } else {
+            titulo.classList.remove('grupo-ativo');
+        }
+    });
+};
 
 function configurarBotaoMenu(container) {
     if (!container) return;

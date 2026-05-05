@@ -103,6 +103,7 @@ path.leaflet-interactive:focus, .leaflet-container :focus { outline: none !impor
 }
 .leaflet-control-layers-group-name:hover { background-color: #dee2e6; }
 .leaflet-control-layers-group-name::before { content: "▼"; display: inline-block; margin-right: 8px; font-size: 0.7em; color: #6c757d; transition: transform 0.2s ease; transform: rotate(-90deg); }
+.leaflet-control-layers-group-name.grupo-ativo {background-color: #d0e3ff !important; /* Azul claro de fundo */color: #1351B4 !important; /* Azul padrão SEPLAN no texto */border-color: #a1c4fd !important;}
 .leaflet-control-layers-group label:not(.leaflet-control-layers-group-label) { display: none !important; }
 .leaflet-control-layers-group.aberto label:not(.leaflet-control-layers-group-label) { display: flex !important; align-items: center; padding-left: 12px; margin-left: 8px; border-left: 2px solid #dee2e6; padding-top: 2px; padding-bottom: 2px; margin-top: 2px; }
 .leaflet-control-layers-group.aberto .leaflet-control-layers-group-name::before { transform: rotate(0deg); }
