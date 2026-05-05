@@ -631,9 +631,10 @@ function configurarControleBusca() {
             if (configAlvo && configAlvo.munFilterEnabled) {
                 adicionarTagBusca(e.text, e.layer);
             } 
-            // SE FOR PONTO SIMPLES: Dá o zoom específico no ponto e abre apenas o popup dele
+            // SE FOR PONTO SIMPLES
             else {
-                map.flyTo(e.latlng, 16); 
+                // 1. Inicia o voo suave para o ponto exato no nível 19
+                map.flyTo(e.latlng, 19, { animate: true, duration: 4.1 }); 
                 
                 if (configAlvo) {
                     let layerData = allLayers[configAlvo.id];
@@ -646,14 +647,27 @@ function configurarControleBusca() {
                                 }
                             }
                         });
+                        
                         if (encontrou) {
-                            if (layerData.layer.zoomToShowLayer) {
-                                layerData.layer.zoomToShowLayer(encontrou, function() {
+                            // 2. Espera o voo terminar para então abrir o popup e criar a tag
+                            map.once('moveend', function() {
+                                
+                                // Resolve o cluster e abre a caixinha de informação
+                                if (layerData.layer.zoomToShowLayer) {
+                                    layerData.layer.zoomToShowLayer(encontrou, function() {
+                                        encontrou.openPopup();
+                                    });
+                                } else {
                                     encontrou.openPopup();
-                                });
-                            } else {
-                                encontrou.openPopup();
-                            }
+                                }
+                                
+                                // GERA A TAG E O EFEITO NEON EM VOLTA DO PONTO
+                                if (window.adicionarTagPonto) {
+                                    let coord = encontrou.getLatLng ? encontrou.getLatLng() : e.latlng;
+                                    window.adicionarTagPonto(e.text, coord);
+                                }
+                                
+                            });
                         }
                     }
                 }
@@ -661,6 +675,7 @@ function configurarControleBusca() {
         }
     });
 }
+
 
 window.removerMarcador = function(id) {
     if (marcadoresManuais[id]) { map.removeLayer(marcadoresManuais[id]); delete marcadoresManuais[id]; }
