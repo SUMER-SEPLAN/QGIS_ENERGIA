@@ -1,4 +1,5 @@
 window.municipiosFiltrados = []; // Guarda os municípios digitados
+window.initialBounds = [[-12.5, -45.5], [-2.5, -40.5]];
 var groupedControl;
 var searchControl;
 var searchLayerGroup = new L.LayerGroup(); 
