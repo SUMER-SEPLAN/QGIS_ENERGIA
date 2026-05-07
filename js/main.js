@@ -1327,6 +1327,57 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 // ===================================================================
+// LÓGICA DE MENU DE CONTEXTO (BOTÃO DIREITO)
+// ===================================================================
+
+// Cria o elemento do menu no HTML dinamicamente
+const contextMenu = document.createElement('div');
+contextMenu.className = 'custom-context-menu';
+contextMenu.innerHTML = `
+    <div class="context-menu-item" id="copy-coords">
+        <span>📋 Copiar Coordenadas</span>
+    </div>
+`;
+document.body.appendChild(contextMenu);
+
+let pontoClicado = null;
+
+// Escuta o clique direito no mapa
+map.on('contextmenu', function(e) {
+    pontoClicado = e.latlng;
+    
+    // Posiciona o menu onde o mouse clicou
+    contextMenu.style.display = 'block';
+    contextMenu.style.left = e.containerPoint.x + 'px';
+    contextMenu.style.top = (e.containerPoint.y + 84) + 'px'; // Ajuste de 84px por causa da sua topbar
+});
+
+// Fecha o menu ao clicar em qualquer outro lugar
+document.addEventListener('click', function() {
+    contextMenu.style.display = 'none';
+});
+
+// Ação de copiar ao clicar no item do menu
+document.getElementById('copy-coords').addEventListener('click', function() {
+    if (pontoClicado) {
+        const texto = `${pontoClicado.lat.toFixed(6)}, ${pontoClicado.lng.toFixed(6)}`;
+        
+        // Usa a API moderna de área de transferência
+        navigator.clipboard.writeText(texto).then(() => {
+            // Feedback visual simples (opcional)
+            const aviso = document.createElement('div');
+            aviso.innerText = "Coordenadas copiadas!";
+            aviso.style = "position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1351B4; color:white; padding:10px 20px; border-radius:20px; z-index:6000; font-size:12px;";
+            document.body.appendChild(aviso);
+            
+            setTimeout(() => aviso.remove(), 2000);
+        }).catch(err => {
+            console.error('Erro ao copiar: ', err);
+        });
+    }
+});
+
+// ===================================================================
 // MOTOR DE ATUALIZAÇÃO GERAL (PROCESSA ATÉ CAMADAS INVISÍVEIS)
 // ===================================================================
 window.aplicarFiltroMunicipios = function() {
