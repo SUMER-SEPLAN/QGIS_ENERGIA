@@ -906,7 +906,7 @@ function configurarPopupLimpo(feature, layer, camposPermitidos) {
             return String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
         };
 
-        let html = '<div style="max-height: 300px; overflow-y: auto; overflow-x: hidden;">';
+        let html = '<div style="max-height: 300px; overflow-y: auto; overflow-x: hidden; word-break: break-word; white-space: normal;">';
         let dadosEncontrados = 0;
         let htmlTabela = '<table style="width:100%; border-collapse:collapse;">';
         
@@ -928,7 +928,7 @@ function configurarPopupLimpo(feature, layer, camposPermitidos) {
                     let styleVal = config.destaque ? "font-weight:bold; font-size:1.1em; color:#007bff;" : "";
                     
                     if (config.tipo === 'no_label') htmlTabela += `<tr><td colspan="2" style="text-align:center; ${styleVal}">${valorParaExibir}</td></tr>`;
-                    else htmlTabela += `<tr><td style="padding:4px; border-bottom:1px solid #eee; color:#666; width:40%;"><strong>${config.alias}</strong></td><td style="padding:4px; border-bottom:1px solid #eee; ${styleVal}">${valorParaExibir}</td></tr>`;
+                    else htmlTabela += `<tr><td style="padding:4px; border-bottom:1px solid #eee; color:#666; width:40%; vertical-align:top;"><strong>${config.alias}</strong></td><td style="padding:4px; border-bottom:1px solid #eee; ${styleVal} white-space:pre-wrap; word-break:break-word; vertical-align:top;">${valorParaExibir}</td></tr>`;
                 }
             }
         }

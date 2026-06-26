@@ -118,11 +118,11 @@ path.leaflet-interactive:focus, .leaflet-container :focus { outline: none !impor
 /* ==========================================================================
    5. MENU DE DOWNLOAD FLUTUANTE
    ========================================================================== */
-.download-dropdown { position: fixed; background: white; border: 1px solid #ccc; box-shadow: 0 4px 10px rgba(0,0,0,0.2); border-radius: 5px; z-index: 10000; padding: 5px 0; font-family: Arial, sans-serif; display: none; min-width: 170px; }
+.download-dropdown { position: fixed; background: white; border: 1px solid #ccc; box-shadow: 0 4px 10px rgba(0,0,0,0.2); border-radius: 5px; z-index: 10000; padding: 5px 0; font-family: Arial, sans-serif; display: none; min-width: 170px; max-width: 280px; max-height: 60vh; overflow-y: auto; }
 .download-dropdown .dl-item { padding: 8px 15px; cursor: pointer; color: #333; font-size: 13px; }
 .download-dropdown .dl-item:hover { background: #f4f4f4; color: #007bff; }
 .download-dropdown .dl-header { font-weight: bold; font-size: 11px; color: #999; padding: 6px 15px; pointer-events: none; }
-.download-dropdown .info-item { padding: 4px 15px 6px 15px; font-size: 12px; cursor: default; color: #555; white-space: normal; line-height: 1.4; }
+.download-dropdown .info-item { padding: 4px 15px 6px 15px; font-size: 12px; cursor: default; color: #555; white-space: normal; line-height: 1.4; word-break: break-word; overflow-wrap: break-word; }
 
 /* ==========================================================================
    6. BARRA DE BUSCA (SEARCH) E TAGS
