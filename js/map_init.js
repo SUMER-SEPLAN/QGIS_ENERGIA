@@ -47,3 +47,34 @@ const baseMaps = {
 };
 
 L.control.scale({imperial: false, position: 'bottomright'}).addTo(map);
+
+// ===================================================================
+// MOTOR DE ATUALIZAÇÃO DE LEGENDA DINÂMICA (MAPAS DE CALOR)
+// ===================================================================
+map.on('zoomend', function() {
+    let zoomAtual = map.getZoom();
+    let precisaAtualizar = false;
+    
+    for (let id in allLayers) {
+        let conf = allLayers[id].config;
+        
+        // Verifica se é um mapa de calor na nuvem
+        if (conf.tipo === "pmtiles" && conf.legendBaseUrl) {
+            // Trava a legenda nos limites (evita erro 404 se o usuário der zoom até o nível 21)
+            let zoomLegenda = Math.min(Math.max(zoomAtual, 6), conf.maxNativeZoom);
+            let novoIcone = `${conf.legendBaseUrl}legenda_z${zoomLegenda}.png`;
+            
+            if (conf.legendIcon !== novoIcone) {
+                conf.legendIcon = novoIcone;
+                // Só redesenha a caixinha se a camada estiver ativada na tela
+                if (map.hasLayer(allLayers[id].layer)) {
+                    precisaAtualizar = true;
+                }
+            }
+        }
+    }
+    
+    if (precisaAtualizar) {
+        atualizarLegenda();
+    }
+});

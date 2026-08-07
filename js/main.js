@@ -204,7 +204,12 @@ async function iniciarAtlas() {
 
         if (groupedControl) map.removeControl(groupedControl);
         
-        const options = { collapsed: window.innerWidth < 768, groupCheckboxes: false, position: 'topright' };
+        const options = { 
+    collapsed: window.innerWidth < 768, 
+    groupCheckboxes: false, 
+    position: 'topright',
+    exclusiveGroups: ["🔥 Mapas de Calor (2024)"] 
+};
         groupedControl = L.control.groupedLayers(baseMaps, {}, options).addTo(map);
 
         const originalUpdate = groupedControl._update;
@@ -741,53 +746,79 @@ function trocarLegendaClipPath(div, legendas) {
 }
 
 function configurarCamadaNoMenu(config) {
-    let layerLeaflet;
-    const paneName = `pane-${config.id}`;
-    const ehRaster = (config.tipo === "raster") || (config.isRaster === true);
+    try {
+        let layerLeaflet;
+        const paneName = `pane-${config.id}`;
+        const ehRaster = (config.tipo === "raster") || (config.isRaster === true);
+        const ehPMTiles = (config.tipo === "pmtiles");
 
-    if (ehRaster) {
-        const url = config.raster?.url || config.url; 
-        const bounds = config.raster?.bounds || config.bounds; 
-        if (!url || !bounds) return;
-        layerLeaflet = L.imageOverlay(url, bounds, { pane: paneName, opacity: config.raster?.opacity ?? 1.0, interactive: false });
-        layerLeaflet.dadosCarregados = true;
-    } else if (config.isPoint) {
-        if (typeof L.markerClusterGroup === 'function') {
-            layerLeaflet = L.markerClusterGroup({
-                showCoverageOnHover: false, maxClusterRadius: 35, clusterPane: paneName,
-                iconCreateFunction: function(cluster) {
-                    var childCount = cluster.getChildCount();
-                    var c = ' marker-cluster-';
-                    if (childCount < 10) c += 'small'; else if (childCount < 50) c += 'medium'; else c += 'large';
-                    return new L.DivIcon({ html: '<div><span>' + childCount + '</span></div>', className: 'marker-cluster' + c, iconSize: new L.Point(40, 40) });
-                }
+        if (ehPMTiles) {
+            // Proteção: Verifica se o script do PMTiles realmente existe no navegador
+            if (typeof pmtiles === 'undefined') {
+                console.error(`[ERRO] A biblioteca PMTiles não foi carregada no HTML. Camada '${config.label}' ignorada.`);
+                return; 
+            }
+            const p = new pmtiles.PMTiles(config.url);
+            layerLeaflet = pmtiles.leafletRasterLayer(p, {
+                pane: paneName,
+                maxZoom: 21,
+                maxNativeZoom: config.maxNativeZoom || 18,
+                opacity: 0.6
             });
-        } else layerLeaflet = L.geoJSON(null, { pane: paneName });
-        layerLeaflet.dadosCarregados = false;
-    } else {
-        layerLeaflet = L.geoJSON(null, { pane: paneName });
-        layerLeaflet.dadosCarregados = false;
-    }
-
-    allLayers[config.id] = { layer: layerLeaflet, config: config };
-
-    if (config.menuVisible !== false) {
-        if (config.group && config.group.trim() !== "") groupedControl.addOverlay(layerLeaflet, config.label, config.group);
-        else groupedControl.addOverlay(layerLeaflet, config.label);
-    }
-
-    if (config.visible) {
-        setTimeout(() => {
-            if (!ehRaster) carregarDadosReais(layerLeaflet, config);
-            layerLeaflet.addTo(map);
-        }, 150);
-    }
-
-    layerLeaflet.on('add', function() {
-        if (!this.dadosCarregados && !ehRaster) {
-            carregarDadosReais(this, config);
+            layerLeaflet.dadosCarregados = true;
+        } else if (ehRaster) {
+            const url = config.raster?.url || config.url; 
+            const bounds = config.raster?.bounds || config.bounds; 
+            if (!url || !bounds) return;
+            layerLeaflet = L.imageOverlay(url, bounds, { pane: paneName, opacity: config.raster?.opacity ?? 1.0, interactive: false });
+            layerLeaflet.dadosCarregados = true;
+        } else if (config.isPoint) {
+            if (typeof L.markerClusterGroup === 'function') {
+                layerLeaflet = L.markerClusterGroup({
+                    showCoverageOnHover: false, maxClusterRadius: 35, clusterPane: paneName,
+                    iconCreateFunction: function(cluster) {
+                        var childCount = cluster.getChildCount();
+                        var c = ' marker-cluster-';
+                        if (childCount < 10) c += 'small'; else if (childCount < 50) c += 'medium'; else c += 'large';
+                        return new L.DivIcon({ html: '<div><span>' + childCount + '</span></div>', className: 'marker-cluster' + c, iconSize: new L.Point(40, 40) });
+                    }
+                });
+            } else {
+                layerLeaflet = L.geoJSON(null, { pane: paneName });
+            }
+            layerLeaflet.dadosCarregados = false;
+        } else {
+            layerLeaflet = L.geoJSON(null, { pane: paneName });
+            layerLeaflet.dadosCarregados = false;
         }
-    });
+
+        allLayers[config.id] = { layer: layerLeaflet, config: config };
+
+        if (config.menuVisible !== false) {
+            if (config.group && config.group.trim() !== "") {
+                groupedControl.addOverlay(layerLeaflet, config.label, config.group);
+            } else {
+                groupedControl.addOverlay(layerLeaflet, config.label);
+            }
+        }
+
+        if (config.visible) {
+            setTimeout(() => {
+                if (!ehRaster && !ehPMTiles) carregarDadosReais(layerLeaflet, config);
+                layerLeaflet.addTo(map);
+            }, 150);
+        }
+
+        layerLeaflet.on('add', function() {
+            if (!this.dadosCarregados && !ehRaster && !ehPMTiles) {
+                carregarDadosReais(this, config);
+            }
+        });
+
+    } catch (erro) {
+        // Se explodir qualquer erro, o mapa continua funcionando e avisa aqui!
+        console.error(`[ERRO CRÍTICO] Falha ao construir a camada: ${config.label}`, erro);
+    }
 }
 
 async function carregarDadosReais(layerLeaflet, config) {
@@ -1186,8 +1217,55 @@ map.on('dragstart', function() {
 map.on('dragend', function() {
     document.querySelectorAll('.leaflet-interactive').forEach(function(el) { el.style.pointerEvents = ''; });
 });
-iniciarAtlas();
+// ===================================================================
+// INJEÇÃO DINÂMICA DE CAMADAS EM NUVEM (FIREBASE / PMTILES)
+// ===================================================================
+// Adicionamos aqui para evitar que o plugin do QGIS sobrescreva os dados
+if (typeof _ATLAS_DATA !== 'undefined') {
+    _ATLAS_DATA.push(
+        {
+            id: "calor_baixa",
+            label: "Consumo Baixa Tensão - 2024",
+            group: "🔥 Mapas de Calor (2024)",
+            tipo: "pmtiles",
+            url: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/baixa/baixa.pmtiles",
+            maxNativeZoom: 16,
+            legendBaseUrl: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/baixa/legendas/",
+            legendIcon: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/baixa/legendas/legenda_z6.png",
+            visible: false,
+            menuVisible: true,
+            ordem: [40] // Controla a sobreposição
+        },
+        {
+            id: "calor_media",
+            label: "Consumo Media Tensão - 2024",
+            group: "🔥 Mapas de Calor (2024)",
+            tipo: "pmtiles",
+            url: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/media/media.pmtiles",
+            maxNativeZoom: 18,
+            legendBaseUrl: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/media/legendas/",
+            legendIcon: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/media/legendas/legenda_z6.png",
+            visible: false,
+            menuVisible: true,
+            ordem: [40]
+        },
+        {
+            id: "calor_alta",
+            label: "Consumo Alta Tensão - 2024",
+            group: "🔥 Mapas de Calor (2024)",
+            tipo: "pmtiles",
+            url: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/alta/alta.pmtiles",
+            maxNativeZoom: 18,
+            legendBaseUrl: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/alta/legendas/",
+            legendIcon: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/alta/legendas/legenda_z6.png",
+            visible: false,
+            menuVisible: true,
+            ordem: [40]
+        }
+    );
+}
 
+iniciarAtlas(); 
 const dropdownHtml = `<div id="download-dropdown" class="download-dropdown"></div>`;
 if (!document.getElementById('download-dropdown')) document.body.insertAdjacentHTML('beforeend', dropdownHtml);
 
