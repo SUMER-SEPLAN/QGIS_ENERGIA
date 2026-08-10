@@ -76,7 +76,7 @@ function adicionarIconesMenuCamadas() {
                     }
                 }
 
-                // BOTÃO 3 PONTOS
+                // BOTÃO 3 PONTOS (Volta a aparecer para todas as camadas)
                 const btnOpts = document.createElement('span');
                 btnOpts.className = 'layer-options-btn';
                 btnOpts.title = "Opções e Informações";
@@ -91,7 +91,7 @@ function adicionarIconesMenuCamadas() {
                     abrirMenuDownload(e, config.id);
                 };
                 labelHTML.appendChild(btnOpts);
-                break; 
+                break;
             }
         }
     }
@@ -208,7 +208,7 @@ async function iniciarAtlas() {
     collapsed: window.innerWidth < 768, 
     groupCheckboxes: false, 
     position: 'topright',
-    exclusiveGroups: ["🔥 Mapas de Calor (2024)"] 
+    exclusiveGroups: [] 
 };
         groupedControl = L.control.groupedLayers(baseMaps, {}, options).addTo(map);
 
@@ -753,17 +753,45 @@ function configurarCamadaNoMenu(config) {
         const ehPMTiles = (config.tipo === "pmtiles");
 
         if (ehPMTiles) {
-            // Proteção: Verifica se o script do PMTiles realmente existe no navegador
             if (typeof pmtiles === 'undefined') {
                 console.error(`[ERRO] A biblioteca PMTiles não foi carregada no HTML. Camada '${config.label}' ignorada.`);
                 return; 
             }
+            
             const p = new pmtiles.PMTiles(config.url);
+            
             layerLeaflet = pmtiles.leafletRasterLayer(p, {
                 pane: paneName,
                 maxZoom: 21,
                 maxNativeZoom: config.maxNativeZoom || 18,
-                opacity: 0.6
+                opacity: 0.7,
+                // CORREÇÃO DOS FANTASMAS DE ZOOM:
+                keepBuffer: 0,          // Não guarda tiles antigos ao mudar de zoom
+                updateWhenIdle: true,   // Atualiza a tela só quando o movimento parar
+                // 1. DESTRAVA O ZOOM: Se não tiver dados no local, carrega um pixel invisível
+                errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+            });
+
+            // 2. LIXEIRA FORÇADA EXTREMA: Limpa os níveis de zoom antigos diretamente do DOM do Leaflet
+            map.on('zoomend', function() {
+                if (map.hasLayer(layerLeaflet)) {
+                    setTimeout(() => {
+                        if (layerLeaflet._levels) {
+                            // Vasculha todos os níveis de zoom que o Leaflet guardou
+                            for (let z in layerLeaflet._levels) {
+                                // Se o nível guardado for diferente do zoom em que estamos agora...
+                                if (z != layerLeaflet._tileZoom) {
+                                    // Remove o container de imagens fantasmas da tela (DOM)
+                                    if (layerLeaflet._levels[z].el && layerLeaflet._levels[z].el.parentNode) {
+                                        layerLeaflet._levels[z].el.parentNode.removeChild(layerLeaflet._levels[z].el);
+                                    }
+                                    // Apaga da memória do mapa
+                                    delete layerLeaflet._levels[z];
+                                }
+                            }
+                        }
+                    }, 250); // O delay de 250ms garante que a limpeza ocorra logo após a animação de zoom acabar
+                }
             });
             layerLeaflet.dadosCarregados = true;
         } else if (ehRaster) {
@@ -795,6 +823,8 @@ function configurarCamadaNoMenu(config) {
         allLayers[config.id] = { layer: layerLeaflet, config: config };
 
         if (config.menuVisible !== false) {
+            // Adiciona a camada ao menu nativamente. 
+            // Como não é mais "exclusiveGroup", o Leaflet criará um Checkbox!
             if (config.group && config.group.trim() !== "") {
                 groupedControl.addOverlay(layerLeaflet, config.label, config.group);
             } else {
@@ -816,7 +846,6 @@ function configurarCamadaNoMenu(config) {
         });
 
     } catch (erro) {
-        // Se explodir qualquer erro, o mapa continua funcionando e avisa aqui!
         console.error(`[ERRO CRÍTICO] Falha ao construir a camada: ${config.label}`, erro);
     }
 }
@@ -1222,42 +1251,44 @@ map.on('dragend', function() {
 // ===================================================================
 // Adicionamos aqui para evitar que o plugin do QGIS sobrescreva os dados
 if (typeof _ATLAS_DATA !== 'undefined') {
+    const urlR2 = "https://pub-a0a7e1374656416fb137af51d28ac072.r2.dev/mapa_calor_consumo";
+
     _ATLAS_DATA.push(
         {
             id: "calor_baixa",
-            label: "Consumo Baixa Tensão - 2024",
-            group: "🔥 Mapas de Calor (2024)",
+            label: "Intensidade - Baixa Tensão",
+            group: "Intensidade de Consumo kWh (2024)",
             tipo: "pmtiles",
-            url: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/baixa/baixa.pmtiles",
-            maxNativeZoom: 16,
-            legendBaseUrl: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/baixa/legendas/",
-            legendIcon: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/baixa/legendas/legenda_z6.png",
+            url: `${urlR2}/baixa/baixa.pmtiles`,
+            maxNativeZoom: 18,
+            legendBaseUrl: `${urlR2}/baixa/legendas/`,
+            legendIcon: `${urlR2}/baixa/legendas/legenda_z6.png`,
             visible: false,
             menuVisible: true,
-            ordem: [40] // Controla a sobreposição
+            ordem: [40]
         },
         {
             id: "calor_media",
-            label: "Consumo Media Tensão - 2024",
-            group: "🔥 Mapas de Calor (2024)",
+            label: "Intensidade - Media Tensão",
+            group: "Intensidade de Consumo kWh (2024)",
             tipo: "pmtiles",
-            url: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/media/media.pmtiles",
+            url: `${urlR2}/media/media.pmtiles`,
             maxNativeZoom: 18,
-            legendBaseUrl: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/media/legendas/",
-            legendIcon: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/media/legendas/legenda_z6.png",
+            legendBaseUrl: `${urlR2}/media/legendas/`,
+            legendIcon: `${urlR2}/media/legendas/legenda_z6.png`,
             visible: false,
             menuVisible: true,
             ordem: [40]
         },
         {
             id: "calor_alta",
-            label: "Consumo Alta Tensão - 2024",
-            group: "🔥 Mapas de Calor (2024)",
+            label: "Intensidade - Alta Tensão",
+            group: "Intensidade de Consumo kWh (2024)",
             tipo: "pmtiles",
-            url: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/alta/alta.pmtiles",
+            url: `${urlR2}/alta/alta.pmtiles`,
             maxNativeZoom: 18,
-            legendBaseUrl: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/alta/legendas/",
-            legendIcon: "https://mapa-calor-consumo.web.app/mapa_calor_consumo/alta/legendas/legenda_z6.png",
+            legendBaseUrl: `${urlR2}/alta/legendas/`,
+            legendIcon: `${urlR2}/alta/legendas/legenda_z6.png`,
             visible: false,
             menuVisible: true,
             ordem: [40]
@@ -1265,7 +1296,41 @@ if (typeof _ATLAS_DATA !== 'undefined') {
     );
 }
 
-iniciarAtlas(); 
+iniciarAtlas();
+// REGRA DE EXCLUSIVIDADE: Garante que apenas um Mapa de Calor fique ligado por vez
+map.on('overlayadd', function(e) {
+    // 1. Encontra qual foi a camada que o usuário acabou de ligar
+    let camadaLigada = Object.values(allLayers).find(item => item.config.label === e.name);
+    
+    // 2. Verifica se ela pertence ao grupo de Mapas de Calor (NOME ATUALIZADO AQUI)
+    if (camadaLigada && camadaLigada.config.group === "Intensidade de Consumo kWh (2024)") {
+        
+        // 3. Varre o dicionário de camadas e desliga as outras do mesmo grupo
+        for (let id in allLayers) {
+            let outraCamada = allLayers[id];
+            
+            // (NOME ATUALIZADO AQUI TAMBÉM)
+            if (outraCamada.config.group === "Intensidade de Consumo kWh (2024)" && outraCamada.config.label !== e.name) {
+                
+                // Se a outra camada estiver no mapa, nós a removemos
+                if (map.hasLayer(outraCamada.layer)) {
+                    map.removeLayer(outraCamada.layer);
+                }
+                
+                // 4. Força a caixinha HTML a desmarcar no painel visual
+                let labels = document.querySelectorAll('.leaflet-control-layers-overlays label');
+                labels.forEach(label => {
+                    let span = label.querySelector('span');
+                    let input = label.querySelector('input');
+                    if (span && input && span.textContent.trim() === outraCamada.config.label.trim()) {
+                        input.checked = false;
+                    }
+                });
+                
+            }
+        }
+    }
+});
 const dropdownHtml = `<div id="download-dropdown" class="download-dropdown"></div>`;
 if (!document.getElementById('download-dropdown')) document.body.insertAdjacentHTML('beforeend', dropdownHtml);
 
@@ -1277,19 +1342,36 @@ function abrirMenuDownload(e, layerId) {
     if (dropdown.style.display === 'block' && camadaAlvoDownload === layerId) { dropdown.style.display = 'none'; camadaAlvoDownload = null; return; }
     camadaAlvoDownload = layerId;
     
+    // REGRA RESTAURADA: Verifica se a camada é Raster ou PMTiles
+    const ehCamadaVisual = config.isRaster === true || config.tipo === "raster" || config.tipo === "pmtiles";
+    
     let htmlContent = "";
-    if (!config.isRaster) {
-        htmlContent += `<div class="dl-header">BAIXAR DADOS COMO:</div><div class="dl-item" onclick="executarDownload('geojson')">📄 GeoJSON (.geojson)</div><div class="dl-item" onclick="executarDownload('kml')">📍 Google Earth (.kml)</div><div class="dl-item" onclick="executarDownload('xlsx')">📗 Excel (.xlsx)</div><div class="dl-item" onclick="executarDownload('csv')">📊 Planilha (.csv)</div>`;
+    
+    // Se NÃO for camada visual, mostra as opções de baixar
+    if (!ehCamadaVisual) {
+        htmlContent += `<div class="dl-header">BAIXAR DADOS COMO:</div>
+                        <div class="dl-item" onclick="executarDownload('geojson')">📄 GeoJSON (.geojson)</div>
+                        <div class="dl-item" onclick="executarDownload('kml')">📍 Google Earth (.kml)</div>
+                        <div class="dl-item" onclick="executarDownload('xlsx')">📗 Excel (.xlsx)</div>
+                        <div class="dl-item" onclick="executarDownload('csv')">📊 Planilha (.csv)</div>`;
     }
+    
     let temInfo = config.infoFonte || config.infoData || config.infoDesc;
     if (temInfo) {
-        if (!config.isRaster) htmlContent += `<div style="border-top:1px solid #eee; margin: 4px 0;"></div>`;
+        // Coloca a linha divisória apenas se os botões de download estiverem visíveis acima
+        if (!ehCamadaVisual) htmlContent += `<div style="border-top:1px solid #eee; margin: 4px 0;"></div>`;
+        
         htmlContent += `<div class="dl-header" style="background:#f9f9f9;">INFORMAÇÕES:</div>`;
         if (config.infoFonte) htmlContent += `<div class="info-item"><b>Fonte:</b> ${config.infoFonte}</div>`;
         if (config.infoData) htmlContent += `<div class="info-item"><b>Atualização:</b> ${config.infoData}</div>`;
         if (config.infoDesc) htmlContent += `<div class="info-item"><b>Desc:</b> ${config.infoDesc}</div>`;
     }
-    if (config.isRaster && !temInfo) htmlContent += `<div class="info-item" style="font-style:italic; text-align:center; padding-top:10px;">Camada visual<br>Sem informações extras.</div>`;
+    
+    // Se for camada visual e não tiver nenhuma info, avisa o usuário
+    if (ehCamadaVisual && !temInfo) {
+        htmlContent += `<div class="info-item" style="font-style:italic; text-align:center; padding-top:10px;">Camada visual<br>Sem informações extras.</div>`;
+    }
+    
     dropdown.innerHTML = htmlContent;
 
     const menuLeaflet = document.querySelector('.leaflet-control-layers');
