@@ -19,12 +19,10 @@ let galeriaIndice = 0;
 // MOTOR DE FILTRO ESPACIAL VIA ATRIBUTOS (CORTE NA RAIZ DO JSON)
 // ===================================================================
 window.filtrarGeoJsonPorMunicipios = function(rawData, config) {
-    // Se o filtro não estiver ativo na camada ou a busca estiver vazia, retorna tudo.
     if (!config.munFilterEnabled || typeof locaisSelecionados === 'undefined' || locaisSelecionados.length === 0) {
         return rawData;
     }
     
-    // Recorta as feições do JSON antes de entregar pro mapa
     let filteredFeatures = rawData.features.filter(f => {
         let chaveEncontrada = Object.keys(f.properties).find(k => k.toLowerCase() === config.searchField.toLowerCase());
         let valor = chaveEncontrada ? f.properties[chaveEncontrada] : null;
@@ -41,12 +39,9 @@ window.filtrarGeoJsonPorMunicipios = function(rawData, config) {
 };
 
 // ===================================================================
-// FUNÇÕES PARA ADICIONAR NO INÍCIO DO ARQUIVO
+// FUNÇÕES GERAIS DE MENU
 // ===================================================================
 
-/**
- * Adiciona representações visuais (ícones) e botões de download no menu
- */
 function adicionarIconesMenuCamadas() {
     const limparNuclear = (texto) => {
         if (!texto) return "";
@@ -68,7 +63,6 @@ function adicionarIconesMenuCamadas() {
             if (limparNuclear(textoHTML) === nomeAlvo) {
                 if (labelHTML.querySelector('.layer-options-btn')) continue; 
 
-                // ÍCONE
                 if (config.styleConfig && config.styleConfig.mode !== "advanced") {
                     if (!labelHTML.querySelector('.layer-icon')) {
                         const icon = criarIconeCamada(config);
@@ -76,7 +70,6 @@ function adicionarIconesMenuCamadas() {
                     }
                 }
 
-                // BOTÃO 3 PONTOS (Volta a aparecer para todas as camadas)
                 const btnOpts = document.createElement('span');
                 btnOpts.className = 'layer-options-btn';
                 btnOpts.title = "Opções e Informações";
@@ -154,10 +147,50 @@ function criarIconeCamada(config) {
     return container;
 }
 
+// ===================================================================
+// DADOS DO PARQUET HEATMAP - LISTA DO MENU
+// ===================================================================
+if (typeof _ATLAS_DATA !== 'undefined') {
+    _ATLAS_DATA.push(
+        {
+            id: "calor_baixa",
+            label: "Intensidade - Baixa Tensão",
+            group: "Intensidade de Consumo kWh (2024)",
+            tipo: "parquet",
+            url: "data/consumo/postes_baixa.parquet",
+            visible: false,
+            menuVisible: true,
+            ordem: [40]
+        },
+        {
+            id: "calor_media",
+            label: "Intensidade - Media Tensão",
+            group: "Intensidade de Consumo kWh (2024)",
+            tipo: "parquet",
+            url: "data/consumo/postes_media.parquet",
+            visible: false,
+            menuVisible: true,
+            ordem: [40]
+        },
+        {
+            id: "calor_alta",
+            label: "Intensidade - Alta Tensão",
+            group: "Intensidade de Consumo kWh (2024)",
+            tipo: "parquet",
+            url: "data/consumo/postes_alta.parquet",
+            visible: false,
+            menuVisible: true,
+            ordem: [40]
+        }
+    );
+}
+
+// ===================================================================
+// BOOT DO ATLAS 
+// ===================================================================
 async function iniciarAtlas() {
     try {
         const tempoInicio = performance.now();
-        console.log("Iniciando carregamento assíncrono...");
 
         if (map.getPane('tooltipPane')) map.getPane('tooltipPane').style.zIndex = 6000;
         if (map.getPane('popupPane'))   map.getPane('popupPane').style.zIndex = 7000;
@@ -180,9 +213,6 @@ async function iniciarAtlas() {
             console.error("ERRO CRÍTICO: Variável _ATLAS_DATA não encontrada.");
             return;
         }
-
-        console.log("Lendo configurações de camadas...");
-        await new Promise(resolve => setTimeout(resolve, 50));
         
         let listaConfig = _ATLAS_DATA;
         listaConfig.sort((a, b) => {
@@ -205,11 +235,11 @@ async function iniciarAtlas() {
         if (groupedControl) map.removeControl(groupedControl);
         
         const options = { 
-    collapsed: window.innerWidth < 768, 
-    groupCheckboxes: false, 
-    position: 'topright',
-    exclusiveGroups: [] 
-};
+            collapsed: window.innerWidth < 768, 
+            groupCheckboxes: false, 
+            position: 'topright',
+            exclusiveGroups: [] 
+        };
         groupedControl = L.control.groupedLayers(baseMaps, {}, options).addTo(map);
 
         const originalUpdate = groupedControl._update;
@@ -236,8 +266,6 @@ async function iniciarAtlas() {
         const camadasVisiveis = listaConfig.filter(c => c.visible);
         const camadasOcultas = listaConfig.filter(c => !c.visible);
 
-        console.log(`Carregando ${camadasVisiveis.length} camadas prioritárias...`);
-
         camadasVisiveis.forEach(config => configurarCamadaNoMenu(config));
         if (typeof reordenarMenuVisualmente === 'function') reordenarMenuVisualmente(listaConfig);
 
@@ -259,8 +287,6 @@ async function iniciarAtlas() {
 
         const tempoFim = performance.now();
         const tempoTotalMs = (tempoFim - tempoInicio);
-        console.log(`%c✅ Mapa processado em ${(tempoTotalMs / 1000).toFixed(2)} segundos.`, "color: #00cc00; font-weight: bold; font-size: 14px;");
-
         const tempoRestante = Math.max(0, 2000 - tempoTotalMs);
         setTimeout(() => {
             const loader = document.getElementById('loader');
@@ -270,11 +296,37 @@ async function iniciarAtlas() {
             }
         }, tempoRestante);
 
+        // CONTROLE DE CAMADAS LIGADAS E PARQUET
         map.on('overlayadd', function(e) {
-            const idAtivado = getIdByLayer(e.layer);
+            const idAtivado = Object.keys(allLayers).find(id => allLayers[id].config.label === e.name);
             if (!idAtivado) return;
             const config = allLayers[idAtivado].config;
             
+            // EXCLUSIVIDADE: Mapas de Calor não podem sobrepor uns aos outros
+            if (config.group === "Intensidade de Consumo kWh (2024)") {
+                for (let id in allLayers) {
+                    let outraCamada = allLayers[id];
+                    if (outraCamada.config.group === "Intensidade de Consumo kWh (2024)" && outraCamada.config.label !== e.name) {
+                        if (map.hasLayer(outraCamada.layer)) map.removeLayer(outraCamada.layer);
+                        let labels = document.querySelectorAll('.leaflet-control-layers-overlays label');
+                        labels.forEach(label => {
+                            let span = label.querySelector('span');
+                            let input = label.querySelector('input');
+                            if (span && input && span.textContent.trim() === outraCamada.config.label.trim()) {
+                                input.checked = false;
+                            }
+                        });
+                    }
+                }
+            }
+
+            // ATIVA O NOVO MOTOR PARQUET
+            if (config.tipo === "parquet") {
+                carregarDadosParquet(config.url);
+                const leg = document.getElementById('dynamic-legend');
+                if(leg) leg.classList.add('active');
+            }
+
             if (config.exclusiveGroup && config.exclusiveGroup.trim() !== "") {
                 const grupo = config.exclusiveGroup;
                 setTimeout(() => {
@@ -299,9 +351,15 @@ async function iniciarAtlas() {
         });
 
         map.on('overlayremove', function(e) {
-            const idDesativado = getIdByLayer(e.layer);
+            const idDesativado = Object.keys(allLayers).find(id => allLayers[id].config.label === e.name);
             if (!idDesativado) return;
             const config = allLayers[idDesativado].config;
+
+            // DESATIVA O MOTOR PARQUET
+            if (config.tipo === "parquet") {
+                desligarParquet();
+            }
+
             if (config.linkedLayers && config.linkedLayers.length > 0) {
                 setTimeout(() => {
                     config.linkedLayers.forEach(linkId => {
@@ -396,11 +454,6 @@ function configurarClicksGrupos() {
     });
 }
 
-function getIdByLayer(leafletLayer) {
-    for (let id in allLayers) if (allLayers[id].layer === leafletLayer) return id;
-    return null;
-}
-
 function isCamadaNecessaria(targetId, ignoreId) {
     for (let id in allLayers) {
         if (id === ignoreId) continue;
@@ -433,7 +486,7 @@ function adicionarTagBusca(texto, layerOriginal) {
     let polignoReal = null;
     for (let id in allLayers) {
         let ld = allLayers[id];
-        if (!ld.layer || !ld.layer.eachLayer || ld.config.isRaster) continue;
+        if (!ld.layer || !ld.layer.eachLayer || ld.config.isRaster || ld.config.tipo === "parquet") continue;
         ld.layer.eachLayer(l => {
             if (ld.config.searchField && l.feature && l.feature.properties) {
                 if (String(l.feature.properties[ld.config.searchField]).trim() === texto) polignoReal = l;
@@ -451,7 +504,6 @@ window.removerTagBusca = function(texto) {
     atualizarTagsUI();
     aplicarFiltroOfuscamento();
     if (window.aplicarFiltroMunicipios) window.aplicarFiltroMunicipios();
-    
 };
 
 function atualizarTagsUI() {
@@ -495,11 +547,10 @@ function aplicarFiltroOfuscamento() {
 
     for (let id in allLayers) {
         let layerData = allLayers[id];
-        if (!layerData.layer || layerData.config.isRaster) continue;
+        if (!layerData.layer || layerData.config.isRaster || layerData.config.tipo === "parquet") continue;
 
         let isMunFilterLayer = !!layerData.config.munFilterEnabled;
 
-        // Se NÃO tem filtro ativo, apenas restaura o estilo original de todas as camadas
         if (!temFiltroAtivo) {
             if (layerData.layer.eachLayer) {
                 layerData.layer.eachLayer(l => {
@@ -510,23 +561,18 @@ function aplicarFiltroOfuscamento() {
             continue;
         }
 
-        // --- DAQUI PARA BAIXO, EXISTE PELO MENOS UM MUNICÍPIO FILTRADO ---
-
-        // Se for a camada Global de Municípios, criamos a máscara a partir do dado BRUTO intacto
         if (isMunFilterLayer) {
             let rawData = layerData.layer._rawGeoJsonData;
             if (!rawData || !rawData.features) continue;
 
             let campoBusca = layerData.config.searchField;
 
-            // Oculta a camada vetorial comum para não dar conflito com a máscara
             if (layerData.layer.eachLayer) {
                 layerData.layer.eachLayer(l => {
                     if (l.setStyle) l.setStyle({ fillOpacity: 0, color: 'transparent', weight: 0 });
                 });
             }
 
-            // Lê do GeoJSON original para garantir que acha o Piauí inteiro
             rawData.features.forEach(feat => {
                 let match = false;
                 if (feat.properties) {
@@ -541,7 +587,6 @@ function aplicarFiltroOfuscamento() {
                 else featuresOfuscadas.push(feat);
             });
         } 
-        // Se for outra camada qualquer (ex: Pontos das Subestações), mantém o estilo normal delas
         else {
             if (layerData.layer.eachLayer) {
                 layerData.layer.eachLayer(l => {
@@ -552,7 +597,6 @@ function aplicarFiltroOfuscamento() {
         }
     }
 
-    // Aplica as máscaras visualmente
     if (temFiltroAtivo) {
         if (featuresOfuscadas.length > 0) {
             maskLayerGroup.addLayer(L.geoJSON(featuresOfuscadas, { pane: 'pane-mask', style: { fillColor: '#ffffff', fillOpacity: 0.60, color: '#cccccc', weight: 1 }, interactive: false }));
@@ -631,17 +675,11 @@ function configurarControleBusca() {
         searchControl.collapse();
         if (e.text) {
             let configAlvo = e.layer && e.layer.featureConfig ? e.layer.featureConfig : null;
-            
-            // SE FOR FILTRO GLOBAL (MUNICÍPIO): Usa a sua função original 
-            // que já cuida de dar o zoom adequado para a área e ativa a máscara branca
             if (configAlvo && configAlvo.munFilterEnabled) {
                 adicionarTagBusca(e.text, e.layer);
             } 
-            // SE FOR PONTO SIMPLES
             else {
-                // 1. Inicia o voo suave para o ponto exato no nível 19
                 map.flyTo(e.latlng, 19, { animate: true, duration: 4.1 }); 
-                
                 if (configAlvo) {
                     let layerData = allLayers[configAlvo.id];
                     if (layerData && layerData.layer && layerData.layer.eachLayer) {
@@ -653,12 +691,8 @@ function configurarControleBusca() {
                                 }
                             }
                         });
-                        
                         if (encontrou) {
-                            // 2. Espera o voo terminar para então abrir o popup e criar a tag
                             map.once('moveend', function() {
-                                
-                                // Resolve o cluster e abre a caixinha de informação
                                 if (layerData.layer.zoomToShowLayer) {
                                     layerData.layer.zoomToShowLayer(encontrou, function() {
                                         encontrou.openPopup();
@@ -666,13 +700,10 @@ function configurarControleBusca() {
                                 } else {
                                     encontrou.openPopup();
                                 }
-                                
-                                // GERA A TAG E O EFEITO NEON EM VOLTA DO PONTO
                                 if (window.adicionarTagPonto) {
                                     let coord = encontrou.getLatLng ? encontrou.getLatLng() : e.latlng;
                                     window.adicionarTagPonto(e.text, coord);
                                 }
-                                
                             });
                         }
                     }
@@ -681,7 +712,6 @@ function configurarControleBusca() {
         }
     });
 }
-
 
 window.removerMarcador = function(id) {
     if (marcadoresManuais[id]) { map.removeLayer(marcadoresManuais[id]); delete marcadoresManuais[id]; }
@@ -696,8 +726,11 @@ function configurarControleLegenda() {
         div.style.boxShadow = '0 0 15px rgba(0,0,0,0.3)'; div.style.maxHeight = '400px'; div.style.overflowY = 'auto';
         div.style.minWidth = '50px'; div.style.minHeight = '50px';
         div.style.clipPath = 'circle(0px at 0% 100%)'; div.style.webkitClipPath = 'circle(0px at 0% 100%)';
-        div.style.transition = 'clip-path 0.5s ease-in-out, -webkit-clip-path 0.5s ease-in-out';
+        div.style.transition = 'clip-path 0.5s ease-in-out, -webkit-clip-path 0.5s ease-in-out, left 0.3s ease';
         div.style.overflow = 'hidden';
+        div.style.position = 'absolute';
+        div.style.bottom = '10px';
+        div.style.left = '10px';
         return div;
     };
     legend.addTo(map);
@@ -750,50 +783,12 @@ function configurarCamadaNoMenu(config) {
         let layerLeaflet;
         const paneName = `pane-${config.id}`;
         const ehRaster = (config.tipo === "raster") || (config.isRaster === true);
-        const ehPMTiles = (config.tipo === "pmtiles");
+        const ehParquet = (config.tipo === "parquet");
 
-        if (ehPMTiles) {
-            if (typeof pmtiles === 'undefined') {
-                console.error(`[ERRO] A biblioteca PMTiles não foi carregada no HTML. Camada '${config.label}' ignorada.`);
-                return; 
-            }
-            
-            const p = new pmtiles.PMTiles(config.url);
-            
-            layerLeaflet = pmtiles.leafletRasterLayer(p, {
-                pane: paneName,
-                maxZoom: 21,
-                maxNativeZoom: config.maxNativeZoom || 18,
-                opacity: 0.7,
-                // CORREÇÃO DOS FANTASMAS DE ZOOM:
-                keepBuffer: 0,          // Não guarda tiles antigos ao mudar de zoom
-                updateWhenIdle: true,   // Atualiza a tela só quando o movimento parar
-                // 1. DESTRAVA O ZOOM: Se não tiver dados no local, carrega um pixel invisível
-                errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
-            });
-
-            // 2. LIXEIRA FORÇADA EXTREMA: Limpa os níveis de zoom antigos diretamente do DOM do Leaflet
-            map.on('zoomend', function() {
-                if (map.hasLayer(layerLeaflet)) {
-                    setTimeout(() => {
-                        if (layerLeaflet._levels) {
-                            // Vasculha todos os níveis de zoom que o Leaflet guardou
-                            for (let z in layerLeaflet._levels) {
-                                // Se o nível guardado for diferente do zoom em que estamos agora...
-                                if (z != layerLeaflet._tileZoom) {
-                                    // Remove o container de imagens fantasmas da tela (DOM)
-                                    if (layerLeaflet._levels[z].el && layerLeaflet._levels[z].el.parentNode) {
-                                        layerLeaflet._levels[z].el.parentNode.removeChild(layerLeaflet._levels[z].el);
-                                    }
-                                    // Apaga da memória do mapa
-                                    delete layerLeaflet._levels[z];
-                                }
-                            }
-                        }
-                    }, 250); // O delay de 250ms garante que a limpeza ocorra logo após a animação de zoom acabar
-                }
-            });
-            layerLeaflet.dadosCarregados = true;
+        if (ehParquet) {
+            // Cria um grupo vazio pro menu controlar. O carregamento ocorre no evento overlayadd
+            layerLeaflet = L.featureGroup();
+            layerLeaflet.dadosCarregados = true; 
         } else if (ehRaster) {
             const url = config.raster?.url || config.url; 
             const bounds = config.raster?.bounds || config.bounds; 
@@ -823,8 +818,6 @@ function configurarCamadaNoMenu(config) {
         allLayers[config.id] = { layer: layerLeaflet, config: config };
 
         if (config.menuVisible !== false) {
-            // Adiciona a camada ao menu nativamente. 
-            // Como não é mais "exclusiveGroup", o Leaflet criará um Checkbox!
             if (config.group && config.group.trim() !== "") {
                 groupedControl.addOverlay(layerLeaflet, config.label, config.group);
             } else {
@@ -834,13 +827,13 @@ function configurarCamadaNoMenu(config) {
 
         if (config.visible) {
             setTimeout(() => {
-                if (!ehRaster && !ehPMTiles) carregarDadosReais(layerLeaflet, config);
+                if (!ehRaster && !ehParquet) carregarDadosReais(layerLeaflet, config);
                 layerLeaflet.addTo(map);
             }, 150);
         }
 
         layerLeaflet.on('add', function() {
-            if (!this.dadosCarregados && !ehRaster && !ehPMTiles) {
+            if (!this.dadosCarregados && !ehRaster && !ehParquet) {
                 carregarDadosReais(this, config);
             }
         });
@@ -856,12 +849,9 @@ async function carregarDadosReais(layerLeaflet, config) {
         if (!res.ok) throw new Error(`Falha HTTP ${res.status}`);
         const geojsonData = await res.json();
         
-        // GUARDA OS DADOS BRUTOS INTACTOS
         layerLeaflet._rawGeoJsonData = geojsonData;
         layerLeaflet._layerDataConfig = config;
 
-        // === PRÉ-FILTRAGEM PODEROSA ===
-        // Aqui o JSON já é filtrado antes mesmo do Leaflet sonhar em renderizar
         let dadosParaRenderizar = window.filtrarGeoJsonPorMunicipios(geojsonData, config);
 
         const paneName = `pane-${config.id}`;
@@ -906,7 +896,6 @@ async function carregarDadosReais(layerLeaflet, config) {
                 pointToLayer: (f, ll) => {
                     return L.circleMarker(ll, { radius: 0, stroke: false, fill: false, interactive: false, pane: 'shadowPane' });
                 },
-                // ADICIONADO: onEachFeature garante que polígonos (municípios) também recebam a identificação
                 onEachFeature: (feature, layer) => {
                     layer.featureConfig = config; 
                 },
@@ -947,8 +936,6 @@ async function carregarDadosReais(layerLeaflet, config) {
         layerLeaflet.dadosCarregados = true;
     } catch (err) { console.warn(`Erro: ${config.label}`, err); }
 }
-
-var carouselStates = {}; 
 
 function configurarPopupLimpo(feature, layer, camposPermitidos) {
     if (feature.properties) {
@@ -1044,27 +1031,15 @@ function configurarPopupLimpo(feature, layer, camposPermitidos) {
 }
 
 window.atualizarCoresDosGrupos = function() {
-    // Pega todos os grupos do menu
     const grupos = document.querySelectorAll('.leaflet-control-layers-group');
-    
     grupos.forEach(grupo => {
         const titulo = grupo.querySelector('.leaflet-control-layers-group-name');
         if (!titulo) return;
-
-        // Verifica todas as caixinhas de seleção dentro deste grupo
         const checkboxes = grupo.querySelectorAll('input[type="checkbox"]');
         let temAtivo = false;
-        
-        checkboxes.forEach(chk => {
-            if (chk.checked) temAtivo = true;
-        });
-        
-        // Se tiver pelo menos um ativo, pinta de azul. Se não, tira a cor.
-        if (temAtivo) {
-            titulo.classList.add('grupo-ativo');
-        } else {
-            titulo.classList.remove('grupo-ativo');
-        }
+        checkboxes.forEach(chk => { if (chk.checked) temAtivo = true; });
+        if (temAtivo) titulo.classList.add('grupo-ativo');
+        else titulo.classList.remove('grupo-ativo');
     });
 };
 
@@ -1246,91 +1221,7 @@ map.on('dragstart', function() {
 map.on('dragend', function() {
     document.querySelectorAll('.leaflet-interactive').forEach(function(el) { el.style.pointerEvents = ''; });
 });
-// ===================================================================
-// INJEÇÃO DINÂMICA DE CAMADAS EM NUVEM (FIREBASE / PMTILES)
-// ===================================================================
-// Adicionamos aqui para evitar que o plugin do QGIS sobrescreva os dados
-if (typeof _ATLAS_DATA !== 'undefined') {
-    const urlR2 = "https://pub-a0a7e1374656416fb137af51d28ac072.r2.dev/mapa_calor_consumo";
 
-    _ATLAS_DATA.push(
-        {
-            id: "calor_baixa",
-            label: "Intensidade - Baixa Tensão",
-            group: "Intensidade de Consumo kWh (2024)",
-            tipo: "pmtiles",
-            url: `${urlR2}/baixa/baixa.pmtiles`,
-            maxNativeZoom: 18,
-            legendBaseUrl: `${urlR2}/baixa/legendas/`,
-            legendIcon: `${urlR2}/baixa/legendas/legenda_z6.png`,
-            visible: false,
-            menuVisible: true,
-            ordem: [40]
-        },
-        {
-            id: "calor_media",
-            label: "Intensidade - Media Tensão",
-            group: "Intensidade de Consumo kWh (2024)",
-            tipo: "pmtiles",
-            url: `${urlR2}/media/media.pmtiles`,
-            maxNativeZoom: 18,
-            legendBaseUrl: `${urlR2}/media/legendas/`,
-            legendIcon: `${urlR2}/media/legendas/legenda_z6.png`,
-            visible: false,
-            menuVisible: true,
-            ordem: [40]
-        },
-        {
-            id: "calor_alta",
-            label: "Intensidade - Alta Tensão",
-            group: "Intensidade de Consumo kWh (2024)",
-            tipo: "pmtiles",
-            url: `${urlR2}/alta/alta.pmtiles`,
-            maxNativeZoom: 18,
-            legendBaseUrl: `${urlR2}/alta/legendas/`,
-            legendIcon: `${urlR2}/alta/legendas/legenda_z6.png`,
-            visible: false,
-            menuVisible: true,
-            ordem: [40]
-        }
-    );
-}
-
-iniciarAtlas();
-// REGRA DE EXCLUSIVIDADE: Garante que apenas um Mapa de Calor fique ligado por vez
-map.on('overlayadd', function(e) {
-    // 1. Encontra qual foi a camada que o usuário acabou de ligar
-    let camadaLigada = Object.values(allLayers).find(item => item.config.label === e.name);
-    
-    // 2. Verifica se ela pertence ao grupo de Mapas de Calor (NOME ATUALIZADO AQUI)
-    if (camadaLigada && camadaLigada.config.group === "Intensidade de Consumo kWh (2024)") {
-        
-        // 3. Varre o dicionário de camadas e desliga as outras do mesmo grupo
-        for (let id in allLayers) {
-            let outraCamada = allLayers[id];
-            
-            // (NOME ATUALIZADO AQUI TAMBÉM)
-            if (outraCamada.config.group === "Intensidade de Consumo kWh (2024)" && outraCamada.config.label !== e.name) {
-                
-                // Se a outra camada estiver no mapa, nós a removemos
-                if (map.hasLayer(outraCamada.layer)) {
-                    map.removeLayer(outraCamada.layer);
-                }
-                
-                // 4. Força a caixinha HTML a desmarcar no painel visual
-                let labels = document.querySelectorAll('.leaflet-control-layers-overlays label');
-                labels.forEach(label => {
-                    let span = label.querySelector('span');
-                    let input = label.querySelector('input');
-                    if (span && input && span.textContent.trim() === outraCamada.config.label.trim()) {
-                        input.checked = false;
-                    }
-                });
-                
-            }
-        }
-    }
-});
 const dropdownHtml = `<div id="download-dropdown" class="download-dropdown"></div>`;
 if (!document.getElementById('download-dropdown')) document.body.insertAdjacentHTML('beforeend', dropdownHtml);
 
@@ -1342,12 +1233,9 @@ function abrirMenuDownload(e, layerId) {
     if (dropdown.style.display === 'block' && camadaAlvoDownload === layerId) { dropdown.style.display = 'none'; camadaAlvoDownload = null; return; }
     camadaAlvoDownload = layerId;
     
-    // REGRA RESTAURADA: Verifica se a camada é Raster ou PMTiles
-    const ehCamadaVisual = config.isRaster === true || config.tipo === "raster" || config.tipo === "pmtiles";
+    const ehCamadaVisual = config.isRaster === true || config.tipo === "raster" || config.tipo === "parquet";
     
     let htmlContent = "";
-    
-    // Se NÃO for camada visual, mostra as opções de baixar
     if (!ehCamadaVisual) {
         htmlContent += `<div class="dl-header">BAIXAR DADOS COMO:</div>
                         <div class="dl-item" onclick="executarDownload('geojson')">📄 GeoJSON (.geojson)</div>
@@ -1358,16 +1246,13 @@ function abrirMenuDownload(e, layerId) {
     
     let temInfo = config.infoFonte || config.infoData || config.infoDesc;
     if (temInfo) {
-        // Coloca a linha divisória apenas se os botões de download estiverem visíveis acima
         if (!ehCamadaVisual) htmlContent += `<div style="border-top:1px solid #eee; margin: 4px 0;"></div>`;
-        
         htmlContent += `<div class="dl-header" style="background:#f9f9f9;">INFORMAÇÕES:</div>`;
         if (config.infoFonte) htmlContent += `<div class="info-item"><b>Fonte:</b> ${config.infoFonte}</div>`;
         if (config.infoData) htmlContent += `<div class="info-item"><b>Atualização:</b> ${config.infoData}</div>`;
         if (config.infoDesc) htmlContent += `<div class="info-item"><b>Desc:</b> ${config.infoDesc}</div>`;
     }
     
-    // Se for camada visual e não tiver nenhuma info, avisa o usuário
     if (ehCamadaVisual && !temInfo) {
         htmlContent += `<div class="info-item" style="font-style:italic; text-align:center; padding-top:10px;">Camada visual<br>Sem informações extras.</div>`;
     }
@@ -1486,11 +1371,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }, 3000);
 });
 
-// ===================================================================
-// LÓGICA DE MENU DE CONTEXTO (BOTÃO DIREITO)
-// ===================================================================
-
-// Cria o elemento do menu no HTML dinamicamente
 const contextMenu = document.createElement('div');
 contextMenu.className = 'custom-context-menu';
 contextMenu.innerHTML = `
@@ -1502,58 +1382,40 @@ document.body.appendChild(contextMenu);
 
 let pontoClicado = null;
 
-// Escuta o clique direito no mapa
 map.on('contextmenu', function(e) {
     pontoClicado = e.latlng;
-    
-    // Posiciona o menu onde o mouse clicou
     contextMenu.style.display = 'block';
     contextMenu.style.left = e.containerPoint.x + 'px';
-    contextMenu.style.top = (e.containerPoint.y + 84) + 'px'; // Ajuste de 84px por causa da sua topbar
+    contextMenu.style.top = (e.containerPoint.y + 84) + 'px'; 
 });
 
-// Fecha o menu ao clicar em qualquer outro lugar
 document.addEventListener('click', function() {
     contextMenu.style.display = 'none';
 });
 
-// Ação de copiar ao clicar no item do menu
 document.getElementById('copy-coords').addEventListener('click', function() {
     if (pontoClicado) {
         const texto = `${pontoClicado.lat.toFixed(6)}, ${pontoClicado.lng.toFixed(6)}`;
-        
-        // Usa a API moderna de área de transferência
         navigator.clipboard.writeText(texto).then(() => {
-            // Feedback visual simples (opcional)
             const aviso = document.createElement('div');
             aviso.innerText = "Coordenadas copiadas!";
             aviso.style = "position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1351B4; color:white; padding:10px 20px; border-radius:20px; z-index:6000; font-size:12px;";
             document.body.appendChild(aviso);
-            
             setTimeout(() => aviso.remove(), 2000);
-        }).catch(err => {
-            console.error('Erro ao copiar: ', err);
-        });
+        }).catch(err => { console.error('Erro ao copiar: ', err); });
     }
 });
 
-// ===================================================================
-// MOTOR DE ATUALIZAÇÃO GERAL (PROCESSA ATÉ CAMADAS INVISÍVEIS)
-// ===================================================================
 window.aplicarFiltroMunicipios = function() {
     for (let id in allLayers) {
         let item = allLayers[id];
         let config = item.config;
         let layerLeaflet = item.layer;
 
-        // Ao remover a trava "map.hasLayer", ele atualiza o JSON mesmo das camadas
-        // que estão com a caixinha desmarcada no menu!
-        if (config && config.munFilterEnabled && !config.isRaster && layerLeaflet.dadosCarregados) {
-            
+        if (config && config.munFilterEnabled && !config.isRaster && layerLeaflet.dadosCarregados && config.tipo !== "parquet") {
             let rawData = layerLeaflet._rawGeoJsonData;
             if (!rawData) continue;
 
-            // Passa pelo novo motor de recorte de JSON
             let dadosFiltrados = window.filtrarGeoJsonPorMunicipios(rawData, config);
 
             if (config.isPoint && typeof L.markerClusterGroup === 'function') {
@@ -1571,3 +1433,304 @@ window.aplicarFiltroMunicipios = function() {
         }
     }
 };
+
+// ===================================================================
+// MOTOR PARQUET HEATMAP (NOVO INTEGRADO NATIVO)
+// ===================================================================
+
+let parquetN = 0;
+let parquetLatArr = new Float64Array(0);
+let parquetLngArr = new Float64Array(0);
+let parquetConsumoArr = new Float32Array(0);
+
+const PISO_PCT = 0.20;
+const TETO_PCT = 0.995;
+const GAMMA = 1.0;
+const CELL_K = 1.0;
+
+let globalHeatLayer = null;
+let parquetTemPontosVisiveis = false;
+let parquetBinsAtual = new Map();
+let parquetCellAtual = 1;
+let parquetMinWAtual = 0;
+let parquetAmpWAtual = 1;
+
+let parquetWasmInit = null;
+let parquetRead = null;
+let arrowTableFromIPC = null;
+let parquetCarregamentoAtual = 0;
+let parquetFramePending = false;
+
+const fmtNumHeat = num => Math.round(num).toLocaleString('pt-BR');
+const cellSizeDeg = (zoom, raioPx) => (raioPx * 360) / (256 * Math.pow(2, zoom)) * CELL_K;
+
+const percentil = (ordenado, p) => {
+    if (!ordenado.length) return 0;
+    const idx = Math.min(Math.floor((ordenado.length - 1) * p), ordenado.length - 1);
+    return ordenado[idx];
+};
+
+const kWhNaPosicao = (t) => {
+    const norm = Math.pow(Math.min(Math.max(t, 0), 1), 1 / GAMMA);
+    return Math.expm1(parquetMinWAtual + norm * parquetAmpWAtual);
+};
+
+const pesoDaCelula = (soma) => {
+    if (parquetAmpWAtual === 0) return 0.5;
+    const norm = Math.min(Math.max((Math.log1p(soma) - parquetMinWAtual) / parquetAmpWAtual, 0), 1);
+    return Math.pow(norm, GAMMA);
+};
+
+function criarHeatLayerOtimizado(options) {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ctxOptions) {
+        if (type === '2d') ctxOptions = Object.assign({ willReadFrequently: true }, ctxOptions);
+        return originalGetContext.call(this, type, ctxOptions);
+    };
+    const layer = L.heatLayer([], options).addTo(map);
+    HTMLCanvasElement.prototype.getContext = originalGetContext;
+    return layer;
+}
+
+async function carregarDadosParquet(arquivoParquet) {
+    parquetCarregamentoAtual++;
+    const carregamento = parquetCarregamentoAtual;
+
+    if (globalHeatLayer) {
+        map.removeLayer(globalHeatLayer);
+        globalHeatLayer = null;
+    }
+    parquetN = 0;
+    parquetBinsAtual.clear();
+    parquetTemPontosVisiveis = false;
+    
+    const tooltipEl = document.getElementById('hover-tooltip');
+    const lblCount = document.getElementById('visible-count');
+    if(tooltipEl) tooltipEl.classList.add('hidden');
+    if(lblCount) lblCount.innerText = 'Carregando...';
+
+    try {
+        if (!parquetWasmInit) {
+            const parquetWasm = await import("https://cdn.jsdelivr.net/npm/parquet-wasm@0.5.0/esm/arrow1.js");
+            parquetWasmInit = parquetWasm.default;
+            parquetRead = parquetWasm.readParquet;
+            
+            const arrow = await import("https://cdn.jsdelivr.net/npm/apache-arrow@16.0.0/+esm");
+            arrowTableFromIPC = arrow.tableFromIPC;
+            
+            await parquetWasmInit("https://cdn.jsdelivr.net/npm/parquet-wasm@0.5.0/esm/arrow1_bg.wasm");
+        }
+
+        const res = await fetch(arquivoParquet);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parquetBytes = new Uint8Array(await res.arrayBuffer());
+        const wasmTable = parquetRead(parquetBytes);
+        const table = arrowTableFromIPC(wasmTable.intoIPCStream());
+
+        if (carregamento !== parquetCarregamentoAtual) return;
+
+        const colGeometry = table.getChild("geometry");
+        const colConsumo = table.getChild("Consumo_Total");
+
+        const numRows = table.numRows;
+        const latBuf = new Float64Array(numRows);
+        const lngBuf = new Float64Array(numRows);
+        const consumoBuf = new Float32Array(numRows);
+        let validCount = 0;
+
+        for (let i = 0; i < numRows; i++) {
+            const wkb = colGeometry.get(i);
+            if (!wkb) continue;
+            const view = new DataView(wkb.buffer, wkb.byteOffset, wkb.byteLength);
+            const isLittleEndian = view.getUint8(0) === 1;
+            const lng = view.getFloat64(5, isLittleEndian);
+            const lat = view.getFloat64(13, isLittleEndian);
+            const consumo = colConsumo.get(i);
+            if (!isNaN(lat) && !isNaN(lng) && !isNaN(consumo)) {
+                latBuf[validCount] = lat;
+                lngBuf[validCount] = lng;
+                consumoBuf[validCount] = consumo;
+                validCount++;
+            }
+        }
+
+        parquetN = validCount;
+        parquetLatArr = latBuf.subarray(0, parquetN);
+        parquetLngArr = lngBuf.subarray(0, parquetN);
+        parquetConsumoArr = consumoBuf.subarray(0, parquetN);
+
+        if (parquetN) {
+            globalHeatLayer = criarHeatLayerOtimizado({
+                radius: 16, blur: 12, minOpacity: 0.05, max: 1.0,
+                gradient: { 0.0: '#0000ff', 0.35: '#00ffff', 0.6: '#00ff00', 0.8: '#ffff00', 1.0: '#ff0000' }
+            });
+            map.off('moveend zoomend', agendarAtualizacaoParquet);
+            map.on('moveend zoomend', agendarAtualizacaoParquet);
+            agendarAtualizacaoParquet();
+        } else {
+            if(lblCount) lblCount.innerText = 'Nenhum dado encontrado.';
+        }
+    } catch (err) {
+        if (carregamento !== parquetCarregamentoAtual) return;
+        console.error(`Erro ao carregar ${arquivoParquet}:`, err);
+        if(lblCount) lblCount.innerText = 'Erro ao carregar dados.';
+    }
+}
+
+function desligarParquet() {
+    parquetCarregamentoAtual++;
+    if (globalHeatLayer) {
+        map.removeLayer(globalHeatLayer);
+        globalHeatLayer = null;
+    }
+    map.off('moveend zoomend', agendarAtualizacaoParquet);
+    const legend = document.getElementById('dynamic-legend');
+    if(legend) legend.classList.remove('active');
+    const tooltip = document.getElementById('hover-tooltip');
+    if(tooltip) tooltip.classList.add('hidden');
+    parquetN = 0;
+    parquetBinsAtual.clear();
+}
+
+function agendarAtualizacaoParquet() {
+    if (!parquetFramePending) { 
+        parquetFramePending = true; 
+        requestAnimationFrame(atualizarTudoDinamicoParquet); 
+    }
+}
+
+function atualizarTudoDinamicoParquet() {
+    parquetFramePending = false;
+    if (!parquetN) return;
+
+    const b = map.getBounds();
+    const west = b.getWest(), east = b.getEast(), south = b.getSouth(), north = b.getNorth();
+    const zoom = map.getZoom();
+
+    let raio, blur;
+    switch (true) {
+        case (zoom <= 6):  raio = 12; blur = 8;  break;
+        case (zoom <= 9):  raio = 13; blur = 9;  break;
+        case (zoom <= 12): raio = 15; blur = 11; break;
+        case (zoom <= 15): raio = 16; blur = 12; break;
+        default:           raio = 18; blur = 14; break;
+    }
+
+    const cell = cellSizeDeg(zoom, raio);
+    const bins = new Map();
+    let totalVisiveis = 0;
+
+    for (let i = 0; i < parquetN; i++) {
+        const lat = parquetLatArr[i], lng = parquetLngArr[i];
+        if (lat >= south && lat <= north && lng >= west && lng <= east) {
+            totalVisiveis++;
+            const gx = Math.floor(lng / cell);
+            const gy = Math.floor(lat / cell);
+            const key = `${gx}_${gy}`; 
+            
+            let c = bins.get(key);
+            if (!c) { c = { s: 0, n: 0, la: 0, lo: 0 }; bins.set(key, c); }
+            c.s += parquetConsumoArr[i]; c.n++; c.la += lat; c.lo += lng;
+        }
+    }
+
+    const lblCount = document.getElementById('visible-count');
+    if(lblCount) lblCount.innerText = fmtNumHeat(totalVisiveis);
+    parquetTemPontosVisiveis = totalVisiveis > 0;
+
+    if (!parquetTemPontosVisiveis) {
+        if (globalHeatLayer) globalHeatLayer.setLatLngs([]);
+        const tooltipEl = document.getElementById('hover-tooltip');
+        if(tooltipEl) tooltipEl.classList.add('hidden');
+        parquetBinsAtual = bins;
+        return;
+    }
+
+    const somas = [];
+    for (const c of bins.values()) somas.push(c.s);
+    somas.sort((x, y) => x - y);
+
+    const pisoS = percentil(somas, PISO_PCT);
+    const tetoS = percentil(somas, TETO_PCT);
+    
+    parquetMinWAtual = Math.log1p(pisoS);
+    const maxW = Math.log1p(tetoS);
+    parquetAmpWAtual = (maxW - parquetMinWAtual) > 0 ? (maxW - parquetMinWAtual) : 1;
+    parquetCellAtual = cell;
+
+    const pts = new Array(bins.size);
+    let k = 0;
+    for (const c of bins.values()) {
+        pts[k++] = [c.la / c.n, c.lo / c.n, pesoDaCelula(c.s)];
+    }
+
+    if (globalHeatLayer) {
+        globalHeatLayer.setOptions({ radius: raio, blur: blur, max: 1.0, maxZoom: zoom });
+        globalHeatLayer.setLatLngs(pts);
+    }
+    parquetBinsAtual = bins;
+
+    const lblMin = document.getElementById('lbl-min');
+    const lblMid = document.getElementById('lbl-mid');
+    const lblMax = document.getElementById('lbl-max');
+    if(lblMin) lblMin.innerText = `${fmtNumHeat(pisoS)} kWh`;
+    if(lblMid) lblMid.innerText = `${fmtNumHeat(kWhNaPosicao(0.5))} kWh`;
+    if(lblMax) lblMax.innerText = `≥ ${fmtNumHeat(tetoS)} kWh`;
+}
+
+// HOVER DO PARQUET
+let parquetMouseFramePending = false;
+let parquetLastX = 0, parquetLastY = 0;
+
+map.getContainer().addEventListener('mousemove', (e) => {
+    parquetLastX = e.clientX; 
+    parquetLastY = e.clientY;
+    if (parquetMouseFramePending || !parquetTemPontosVisiveis) return;
+    parquetMouseFramePending = true;
+
+    requestAnimationFrame(() => {
+        parquetMouseFramePending = false;
+        const tooltipEl = document.getElementById('hover-tooltip');
+        if(!tooltipEl) return;
+
+        const rect = map.getContainer().getBoundingClientRect();
+        const ll = map.containerPointToLatLng([parquetLastX - rect.left, parquetLastY - rect.top]);
+
+        const gx = Math.floor(ll.lng / parquetCellAtual);
+        const gy = Math.floor(ll.lat / parquetCellAtual);
+        const key = `${gx}_${gy}`;
+        const c = parquetBinsAtual.get(key);
+
+        if (!c) { 
+            tooltipEl.classList.add('hidden'); 
+            return; 
+        }
+
+        const peso = pesoDaCelula(c.s);
+        let faixa = "Baixo (Azul)", cor = "#0000ff";
+        if (peso >= 0.8)       { faixa = "Pico da tela (Vermelho)"; cor = "#ff0000"; }
+        else if (peso >= 0.6)  { faixa = "Alto (Amarelo)";          cor = "#ffff00"; }
+        else if (peso >= 0.35) { faixa = "Médio (Verde)";           cor = "#00ff00"; }
+        else if (peso >= 0.15) { faixa = "Médio-baixo (Ciano)";     cor = "#00ffff"; }
+
+        tooltipEl.innerHTML = `
+            <div style="margin-bottom:4px;">
+                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${cor};margin-right:6px;"></span>
+                <b>Nível na Tela:</b> ${faixa}
+            </div>
+            <b>Consumo acumulado:</b> ${fmtNumHeat(c.s)} kWh<br>
+            <b>Postes na área:</b> ${fmtNumHeat(c.n)}
+        `;
+        tooltipEl.style.left = `${parquetLastX}px`;
+        tooltipEl.style.top = `${parquetLastY}px`;
+        tooltipEl.classList.remove('hidden');
+    });
+});
+
+map.getContainer().addEventListener('mouseleave', () => {
+    const tooltipEl = document.getElementById('hover-tooltip');
+    if(tooltipEl) tooltipEl.classList.add('hidden');
+});
+
+// Inicializa a aplicação
+iniciarAtlas();

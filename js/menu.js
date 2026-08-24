@@ -2,6 +2,7 @@
 document.getElementById('toggleMenu').addEventListener('click', function () {
   const sidebar = document.querySelector('.sidebar');
   const legenda = document.getElementById('legenda-container');
+  const legendaParquet = document.getElementById('dynamic-legend');
   const popupFontes = document.getElementById('popup-fontes');
 
   // Alterna a classe da sidebar
@@ -11,16 +12,22 @@ document.getElementById('toggleMenu').addEventListener('click', function () {
   this.classList.toggle('is-active');
 
   const isExpandido = sidebar.classList.contains('expandido');
-  const novaPosicao = isExpandido ? '210px' : '70px';
+  const novaPosicao = isExpandido ? '210px' : '10px';
+  const novaPosicaoAntiga = isExpandido ? '210px' : '70px';
 
-  // Ajusta posição da legenda, se visível
+  // Ajusta posição da legenda antiga, se visível
   if (legenda && legenda.style.display === 'block') {
-    legenda.style.left = novaPosicao;
+    legenda.style.left = novaPosicaoAntiga;
+  }
+  
+  // Ajusta a nova legenda Parquet
+  if (legendaParquet && legendaParquet.classList.contains('active')) {
+    legendaParquet.style.left = novaPosicao;
   }
 
   // Ajusta posição do popup de fontes, se visível
   if (popupFontes && popupFontes.style.display === 'block') {
-    popupFontes.style.left = novaPosicao;
+    popupFontes.style.left = novaPosicaoAntiga;
   }
 });
 

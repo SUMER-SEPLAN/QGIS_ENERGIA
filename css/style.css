@@ -346,3 +346,81 @@ path.leaflet-interactive:focus, .leaflet-container :focus { outline: none !impor
 .context-menu-item i {
     font-size: 14px;
 }
+/* ==========================================================================
+   12. LEGENDA E TOOLTIP DO MAPA DE CALOR (PARQUET) - TEMA CLARO
+   ========================================================================== */
+
+/* Tooltip Único Flutuante */
+.hover-tooltip {
+    position: absolute;
+    z-index: 2000;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    color: #333;
+    font-size: 12px;
+    padding: 8px 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(8px);
+    transform: translate(12px, 12px);
+    will-change: transform, left, top;
+    transition: opacity 0.1s ease;
+}
+
+.hover-tooltip.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* Card de Legenda Flutuante (Lado Esquerdo) */
+.legend-card {
+    position: absolute;
+    bottom: 30px;
+    left: 10px;
+    z-index: 1000;
+    width: 250px;
+    padding: 14px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
+    color: #333;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    display: none; /* Inicia oculto, só aparece quando a camada parquet tá ativa */
+    transition: left 0.3s ease;
+}
+
+.legend-card.active {
+    display: block;
+}
+
+.legend-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 3px;
+}
+
+.legend-subtitle {
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.gradient-bar {
+    width: 100%;
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(to right, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000);
+    margin-bottom: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.legend-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 700;
+    color: #555;
+}
