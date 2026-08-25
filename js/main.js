@@ -1476,10 +1476,11 @@ const kWhNaPosicao = (t) => {
 };
 
 const pesoDaCelula = (soma) => {
-    if (parquetAmpWAtual === 0) return 0.5;
-    const norm = Math.min(Math.max((Math.log1p(soma) - parquetMinWAtual) / parquetAmpWAtual, 0), 1);
-    return Math.pow(norm, GAMMA);
-};
+        // Se a amplitude for zero, o ponto solitário assume a cor mais alta (Vermelho)
+        if (parquetAmpWAtual === 0) return 1.0; 
+        const norm = Math.min(Math.max((Math.log1p(soma) - parquetMinWAtual) / parquetAmpWAtual, 0), 1);
+        return Math.pow(norm, GAMMA);
+    };
 
 function criarHeatLayerOtimizado(options) {
     const originalGetContext = HTMLCanvasElement.prototype.getContext;
@@ -1650,12 +1651,20 @@ function atualizarTudoDinamicoParquet() {
     for (const c of bins.values()) somas.push(c.s);
     somas.sort((x, y) => x - y);
 
-    const pisoS = percentil(somas, PISO_PCT);
-    const tetoS = percentil(somas, TETO_PCT);
+    let pisoS = percentil(somas, PISO_PCT);
+    let tetoS = percentil(somas, TETO_PCT);
+    
+    // SE SÓ HOUVER UM PONTO NA TELA (ou se todos tiverem o mesmo valor)
+    if (pisoS === tetoS) {
+        pisoS = 0; // Forçamos o mínimo para 0 para criar distância matemática
+    }
     
     parquetMinWAtual = Math.log1p(pisoS);
     const maxW = Math.log1p(tetoS);
-    parquetAmpWAtual = (maxW - parquetMinWAtual) > 0 ? (maxW - parquetMinWAtual) : 1;
+    
+    // Agora deixamos a amplitude ser 0 caso aconteça alguma anomalia extrema.
+    // A função pesoDaCelula (que alteramos acima) pintará o ponto de vermelho.
+    parquetAmpWAtual = (maxW - parquetMinWAtual) > 0 ? (maxW - parquetMinWAtual) : 0;
     parquetCellAtual = cell;
 
     const pts = new Array(bins.size);
