@@ -14,7 +14,7 @@ if (window.innerWidth <= 600) {
 
 const map = L.map('map', {
     zoomControl: false,
-    preferCanvas: true, /* Adicionado pro Parquet Heatmap voar */
+    // O preferCanvas foi removido daqui para que os polígonos voltem a usar SVG e aceitar cliques
     maxZoom: 21,
     minZoom: 6,
     maxBounds: limitesDeArrasto, // Trava o arraste na nova caixa equilibrada

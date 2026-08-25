@@ -62,13 +62,20 @@
 
     <!-- Card de Legenda Dinâmica do Heatmap Parquet -->
     <div id="dynamic-legend" class="legend-card">
-        <h4 class="legend-title">Consumo na Tela (kWh)</h4>
-        <p class="legend-subtitle"><span id="visible-count">0</span> postes no enquadramento</p>
+        <h4 class="legend-title">Consumo na Tela</h4>
+        <p class="legend-subtitle"><span id="visible-count">0</span> postes em exibição</p>
+        
         <div class="gradient-bar"></div>
+        
         <div class="legend-labels">
             <span id="lbl-min">0</span>
             <span id="lbl-mid">50%</span>
             <span id="lbl-max">0</span>
+        </div>
+
+        <!-- NOVO: Aviso sobre o filtro estatístico -->
+        <div style="font-size: 10px; color: #777; text-align: center; margin-top: 10px; line-height: 1.2;">
+            * A cor inicial concentra os 20% menores consumos (ruído).
         </div>
     </div>
 

@@ -186,6 +186,32 @@ if (typeof _ATLAS_DATA !== 'undefined') {
 }
 
 // ===================================================================
+// GERENCIADOR DE POSIÇÃO DE LEGENDAS (NOVO)
+// ===================================================================
+function reposicionarLegendas() {
+    const dynLeg = document.getElementById('dynamic-legend');
+    const vecLeg = document.getElementById('map-legend-container');
+    
+    let currentBottom = 10; // Chão base da tela
+
+    // 1. Legenda do Mapa de Calor sempre fica no chão (10px)
+    if (dynLeg && dynLeg.classList.contains('active')) {
+        dynLeg.style.bottom = currentBottom + 'px';
+        // Soma a altura do card dinâmico + 15px de margem de respiro
+        currentBottom += dynLeg.offsetHeight + 15; 
+    }
+
+    // 2. Legenda Vetorial (Imagens) sobe ou desce dependendo da de baixo
+    if (vecLeg) {
+        if (legendaAtual) { // Se ela tem alguma imagem renderizada
+            vecLeg.style.bottom = currentBottom + 'px';
+        } else {
+            vecLeg.style.bottom = '10px'; // Reseta o estado pra evitar pulos
+        }
+    }
+}
+
+// ===================================================================
 // BOOT DO ATLAS 
 // ===================================================================
 async function iniciarAtlas() {
@@ -194,6 +220,12 @@ async function iniciarAtlas() {
 
         if (map.getPane('tooltipPane')) map.getPane('tooltipPane').style.zIndex = 6000;
         if (map.getPane('popupPane'))   map.getPane('popupPane').style.zIndex = 7000;
+        
+        // Garante as animações CSS nas legendas dinâmicas
+        const dynLeg = document.getElementById('dynamic-legend');
+        if (dynLeg) {
+            dynLeg.style.transition = "bottom 0.4s ease, left 0.3s ease, opacity 0.3s ease";
+        }
 
         try {
             const respConfig = await fetch('js/config.json');
@@ -302,7 +334,6 @@ async function iniciarAtlas() {
             if (!idAtivado) return;
             const config = allLayers[idAtivado].config;
             
-            // EXCLUSIVIDADE: Mapas de Calor não podem sobrepor uns aos outros
             if (config.group === "Intensidade de Consumo kWh (2024)") {
                 for (let id in allLayers) {
                     let outraCamada = allLayers[id];
@@ -320,11 +351,13 @@ async function iniciarAtlas() {
                 }
             }
 
-            // ATIVA O NOVO MOTOR PARQUET
             if (config.tipo === "parquet") {
                 carregarDadosParquet(config.url);
                 const leg = document.getElementById('dynamic-legend');
-                if(leg) leg.classList.add('active');
+                if(leg) {
+                    leg.classList.add('active');
+                    setTimeout(reposicionarLegendas, 50); // Recalcula posições
+                }
             }
 
             if (config.exclusiveGroup && config.exclusiveGroup.trim() !== "") {
@@ -355,7 +388,6 @@ async function iniciarAtlas() {
             if (!idDesativado) return;
             const config = allLayers[idDesativado].config;
 
-            // DESATIVA O MOTOR PARQUET
             if (config.tipo === "parquet") {
                 desligarParquet();
             }
@@ -726,7 +758,10 @@ function configurarControleLegenda() {
         div.style.boxShadow = '0 0 15px rgba(0,0,0,0.3)'; div.style.maxHeight = '400px'; div.style.overflowY = 'auto';
         div.style.minWidth = '50px'; div.style.minHeight = '50px';
         div.style.clipPath = 'circle(0px at 0% 100%)'; div.style.webkitClipPath = 'circle(0px at 0% 100%)';
-        div.style.transition = 'clip-path 0.5s ease-in-out, -webkit-clip-path 0.5s ease-in-out, left 0.3s ease';
+        
+        // NOVO: A transição controla também o bottom de forma fluida
+        div.style.transition = 'clip-path 0.5s ease-in-out, -webkit-clip-path 0.5s ease-in-out, left 0.3s ease, bottom 0.4s ease';
+        
         div.style.overflow = 'hidden';
         div.style.position = 'absolute';
         div.style.bottom = '10px';
@@ -754,9 +789,24 @@ function atualizarLegenda() {
     if (legendaString === legendaAtual) return;
     if (legendaTimeout) clearTimeout(legendaTimeout);
     
-    if (novasLegendas.length === 0) { fecharLegendaClipPath(div); legendaAtual = null; return; }
-    if (!legendaAtual && novasLegendas.length > 0) { abrirLegendaClipPath(div, novasLegendas); legendaAtual = legendaString; return; }
-    if (legendaAtual && novasLegendas.length > 0) { trocarLegendaClipPath(div, novasLegendas); legendaAtual = legendaString; }
+    if (novasLegendas.length === 0) { 
+        fecharLegendaClipPath(div); 
+        legendaAtual = null; 
+        reposicionarLegendas(); // Volta pro lugar
+        return; 
+    }
+    if (!legendaAtual && novasLegendas.length > 0) { 
+        abrirLegendaClipPath(div, novasLegendas); 
+        legendaAtual = legendaString; 
+        reposicionarLegendas(); // Empurra se precisar
+        setTimeout(reposicionarLegendas, 500); // Recalcula quando as imagens carregarem
+        return; 
+    }
+    if (legendaAtual && novasLegendas.length > 0) { 
+        trocarLegendaClipPath(div, novasLegendas); 
+        legendaAtual = legendaString; 
+        setTimeout(reposicionarLegendas, 550);
+    }
 }
 
 function fecharLegendaClipPath(div) {
@@ -786,7 +836,6 @@ function configurarCamadaNoMenu(config) {
         const ehParquet = (config.tipo === "parquet");
 
         if (ehParquet) {
-            // Cria um grupo vazio pro menu controlar. O carregamento ocorre no evento overlayadd
             layerLeaflet = L.featureGroup();
             layerLeaflet.dadosCarregados = true; 
         } else if (ehRaster) {
@@ -1412,7 +1461,7 @@ window.aplicarFiltroMunicipios = function() {
         let config = item.config;
         let layerLeaflet = item.layer;
 
-        if (config && config.munFilterEnabled && !config.isRaster && layerLeaflet.dadosCarregados && config.tipo !== "parquet") {
+        if (config && config.munFilterEnabled && !config.isRaster && layerLeaflet.dadosCarregados && config.tipo !== "heatmap_parquet") {
             let rawData = layerLeaflet._rawGeoJsonData;
             if (!rawData) continue;
 
@@ -1435,7 +1484,7 @@ window.aplicarFiltroMunicipios = function() {
 };
 
 // ===================================================================
-// MOTOR PARQUET HEATMAP (NOVO INTEGRADO NATIVO)
+// MOTOR PARQUET HEATMAP 
 // ===================================================================
 
 let parquetN = 0;
@@ -1476,11 +1525,10 @@ const kWhNaPosicao = (t) => {
 };
 
 const pesoDaCelula = (soma) => {
-        // Se a amplitude for zero, o ponto solitário assume a cor mais alta (Vermelho)
-        if (parquetAmpWAtual === 0) return 1.0; 
-        const norm = Math.min(Math.max((Math.log1p(soma) - parquetMinWAtual) / parquetAmpWAtual, 0), 1);
-        return Math.pow(norm, GAMMA);
-    };
+    if (parquetAmpWAtual === 0) return 1.0; 
+    const norm = Math.min(Math.max((Math.log1p(soma) - parquetMinWAtual) / parquetAmpWAtual, 0), 1);
+    return Math.pow(norm, GAMMA);
+};
 
 function criarHeatLayerOtimizado(options) {
     const originalGetContext = HTMLCanvasElement.prototype.getContext;
@@ -1586,7 +1634,10 @@ function desligarParquet() {
     }
     map.off('moveend zoomend', agendarAtualizacaoParquet);
     const legend = document.getElementById('dynamic-legend');
-    if(legend) legend.classList.remove('active');
+    if(legend) {
+        legend.classList.remove('active');
+        reposicionarLegendas(); // Recalcula quando o heatmap apagar
+    }
     const tooltip = document.getElementById('hover-tooltip');
     if(tooltip) tooltip.classList.add('hidden');
     parquetN = 0;
@@ -1654,16 +1705,12 @@ function atualizarTudoDinamicoParquet() {
     let pisoS = percentil(somas, PISO_PCT);
     let tetoS = percentil(somas, TETO_PCT);
     
-    // SE SÓ HOUVER UM PONTO NA TELA (ou se todos tiverem o mesmo valor)
     if (pisoS === tetoS) {
-        pisoS = 0; // Forçamos o mínimo para 0 para criar distância matemática
+        pisoS = 0; 
     }
     
     parquetMinWAtual = Math.log1p(pisoS);
     const maxW = Math.log1p(tetoS);
-    
-    // Agora deixamos a amplitude ser 0 caso aconteça alguma anomalia extrema.
-    // A função pesoDaCelula (que alteramos acima) pintará o ponto de vermelho.
     parquetAmpWAtual = (maxW - parquetMinWAtual) > 0 ? (maxW - parquetMinWAtual) : 0;
     parquetCellAtual = cell;
 
@@ -1682,8 +1729,8 @@ function atualizarTudoDinamicoParquet() {
     const lblMin = document.getElementById('lbl-min');
     const lblMid = document.getElementById('lbl-mid');
     const lblMax = document.getElementById('lbl-max');
-    if(lblMin) lblMin.innerText = `${fmtNumHeat(pisoS)} kWh`;
-    if(lblMid) lblMid.innerText = `${fmtNumHeat(kWhNaPosicao(0.5))} kWh`;
+    if(lblMin) lblMin.innerText = `> ${fmtNumHeat(pisoS)} kWh`;
+    if(lblMid) lblMid.innerText = `~ ${fmtNumHeat(kWhNaPosicao(0.5))} kWh`;
     if(lblMax) lblMax.innerText = `≥ ${fmtNumHeat(tetoS)} kWh`;
 }
 
@@ -1741,5 +1788,5 @@ map.getContainer().addEventListener('mouseleave', () => {
     if(tooltipEl) tooltipEl.classList.add('hidden');
 });
 
-// Inicializa a aplicação
+// Inicializa a aplicação geral do Atlas
 iniciarAtlas();

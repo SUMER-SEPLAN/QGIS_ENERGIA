@@ -424,3 +424,43 @@ path.leaflet-interactive:focus, .leaflet-container :focus { outline: none !impor
     font-weight: 700;
     color: #555;
 }
+/* =========================================================
+   ESTILOS DA LEGENDA DINÂMICA (HEATMAP PARQUET)
+========================================================= */
+#dynamic-legend.legend-card {
+    text-align: center;
+    width: 280px; 
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+#dynamic-legend .legend-title {
+    margin: 0 0 5px 0;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+}
+
+#dynamic-legend .legend-subtitle {
+    margin: 0 0 12px 0;
+    font-size: 12px;
+    color: #555;
+}
+
+#dynamic-legend .gradient-bar {
+    height: 12px;
+    width: 100%;
+    border-radius: 6px;
+    background: linear-gradient(to right, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000);
+    margin-bottom: 6px;
+}
+
+#dynamic-legend .legend-labels {
+    display: flex;
+    justify-content: space-between; /* Gruda o Mínimo na esquerda e o Máximo na direita */
+    font-size: 12px;
+    font-weight: bold;
+    color: #444;
+}
