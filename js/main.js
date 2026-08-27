@@ -1739,6 +1739,14 @@ let parquetMouseFramePending = false;
 let parquetLastX = 0, parquetLastY = 0;
 
 map.getContainer().addEventListener('mousemove', (e) => {
+    // === NOVO: ESCUDO CONTRA MENU E POPUPS ===
+    // Se o mouse estiver passando sobre botões, menus, popups ou legendas, esconde a caixa e aborta
+    if (e.target.closest('.leaflet-control, .sidebar, .topbar, .leaflet-popup, .legend-card')) {
+        const tooltipEl = document.getElementById('hover-tooltip');
+        if (tooltipEl) tooltipEl.classList.add('hidden');
+        return;
+    }
+
     parquetLastX = e.clientX; 
     parquetLastY = e.clientY;
     if (parquetMouseFramePending || !parquetTemPontosVisiveis) return;
