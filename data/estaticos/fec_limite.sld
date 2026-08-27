@@ -1,30 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<StyledLayerDescriptor xmlns="http://www.opengis.net/sld" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1.0" xsi:schemaLocation="http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/StyledLayerDescriptor.xsd" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:se="http://www.opengis.net/se">
+<StyledLayerDescriptor xmlns="http://www.opengis.net/sld" xsi:schemaLocation="http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/StyledLayerDescriptor.xsd" version="1.1.0" xmlns:se="http://www.opengis.net/se" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <NamedLayer>
-    <se:Name>FEC limite</se:Name>
+    <se:Name>FEC Limite</se:Name>
     <UserStyle>
-      <se:Name>FEC limite</se:Name>
+      <se:Name>FEC Limite</se:Name>
       <se:FeatureTypeStyle>
         <se:Rule>
-          <se:Name>6 - 10</se:Name>
+          <se:Name>5 - 10</se:Name>
           <se:Description>
-            <se:Title>6 - 10</se:Title>
+            <se:Title>5 - 10</se:Title>
           </se:Description>
           <ogc:Filter xmlns:ogc="http://www.opengis.net/ogc">
             <ogc:And>
               <ogc:PropertyIsGreaterThanOrEqualTo>
-                <ogc:PropertyName>DEF_FEC_DGC_FECLimiteAnual</ogc:PropertyName>
-                <ogc:Literal>6</ogc:Literal>
+                <ogc:PropertyName>FEC_Limite</ogc:PropertyName>
+                <ogc:Literal>5</ogc:Literal>
               </ogc:PropertyIsGreaterThanOrEqualTo>
               <ogc:PropertyIsLessThanOrEqualTo>
-                <ogc:PropertyName>DEF_FEC_DGC_FECLimiteAnual</ogc:PropertyName>
+                <ogc:PropertyName>FEC_Limite</ogc:PropertyName>
                 <ogc:Literal>10</ogc:Literal>
               </ogc:PropertyIsLessThanOrEqualTo>
             </ogc:And>
           </ogc:Filter>
           <se:PolygonSymbolizer>
             <se:Fill>
-              <se:SvgParameter name="fill">#f7fbff</se:SvgParameter>
+              <se:SvgParameter name="fill">#ffffff</se:SvgParameter>
             </se:Fill>
             <se:Stroke>
               <se:SvgParameter name="stroke">#232323</se:SvgParameter>
@@ -41,18 +41,18 @@
           <ogc:Filter xmlns:ogc="http://www.opengis.net/ogc">
             <ogc:And>
               <ogc:PropertyIsGreaterThan>
-                <ogc:PropertyName>DEF_FEC_DGC_FECLimiteAnual</ogc:PropertyName>
+                <ogc:PropertyName>FEC_Limite</ogc:PropertyName>
                 <ogc:Literal>10</ogc:Literal>
               </ogc:PropertyIsGreaterThan>
               <ogc:PropertyIsLessThanOrEqualTo>
-                <ogc:PropertyName>DEF_FEC_DGC_FECLimiteAnual</ogc:PropertyName>
+                <ogc:PropertyName>FEC_Limite</ogc:PropertyName>
                 <ogc:Literal>15</ogc:Literal>
               </ogc:PropertyIsLessThanOrEqualTo>
             </ogc:And>
           </ogc:Filter>
           <se:PolygonSymbolizer>
             <se:Fill>
-              <se:SvgParameter name="fill">#afd1e7</se:SvgParameter>
+              <se:SvgParameter name="fill">#adbace</se:SvgParameter>
             </se:Fill>
             <se:Stroke>
               <se:SvgParameter name="stroke">#232323</se:SvgParameter>
@@ -69,18 +69,18 @@
           <ogc:Filter xmlns:ogc="http://www.opengis.net/ogc">
             <ogc:And>
               <ogc:PropertyIsGreaterThan>
-                <ogc:PropertyName>DEF_FEC_DGC_FECLimiteAnual</ogc:PropertyName>
+                <ogc:PropertyName>FEC_Limite</ogc:PropertyName>
                 <ogc:Literal>15</ogc:Literal>
               </ogc:PropertyIsGreaterThan>
               <ogc:PropertyIsLessThanOrEqualTo>
-                <ogc:PropertyName>DEF_FEC_DGC_FECLimiteAnual</ogc:PropertyName>
+                <ogc:PropertyName>FEC_Limite</ogc:PropertyName>
                 <ogc:Literal>20</ogc:Literal>
               </ogc:PropertyIsLessThanOrEqualTo>
             </ogc:And>
           </ogc:Filter>
           <se:PolygonSymbolizer>
             <se:Fill>
-              <se:SvgParameter name="fill">#3e8ec4</se:SvgParameter>
+              <se:SvgParameter name="fill">#5a759c</se:SvgParameter>
             </se:Fill>
             <se:Stroke>
               <se:SvgParameter name="stroke">#232323</se:SvgParameter>
@@ -90,19 +90,19 @@
           </se:PolygonSymbolizer>
         </se:Rule>
         <se:Rule>
-          <se:Name>20 - 24</se:Name>
+          <se:Name>20 - 21</se:Name>
           <se:Description>
-            <se:Title>20 - 24</se:Title>
+            <se:Title>20 - 21</se:Title>
           </se:Description>
           <ogc:Filter xmlns:ogc="http://www.opengis.net/ogc">
             <ogc:And>
               <ogc:PropertyIsGreaterThan>
-                <ogc:PropertyName>DEF_FEC_DGC_FECLimiteAnual</ogc:PropertyName>
+                <ogc:PropertyName>FEC_Limite</ogc:PropertyName>
                 <ogc:Literal>20</ogc:Literal>
               </ogc:PropertyIsGreaterThan>
               <ogc:PropertyIsLessThanOrEqualTo>
-                <ogc:PropertyName>DEF_FEC_DGC_FECLimiteAnual</ogc:PropertyName>
-                <ogc:Literal>24</ogc:Literal>
+                <ogc:PropertyName>FEC_Limite</ogc:PropertyName>
+                <ogc:Literal>21</ogc:Literal>
               </ogc:PropertyIsLessThanOrEqualTo>
             </ogc:And>
           </ogc:Filter>

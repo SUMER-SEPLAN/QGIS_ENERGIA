@@ -155,32 +155,32 @@ if (typeof _ATLAS_DATA !== 'undefined') {
         {
             id: "calor_baixa",
             label: "Intensidade - Baixa Tensão",
-            group: "Intensidade de Consumo kWh (2024)",
+            group: "Intensidade de Consumo kWh - 2024",
             tipo: "parquet",
             url: "data/consumo/postes_baixa.parquet",
             visible: false,
             menuVisible: true,
-            ordem: [40]
+            ordem: [900]
         },
         {
             id: "calor_media",
             label: "Intensidade - Media Tensão",
-            group: "Intensidade de Consumo kWh (2024)",
+            group: "Intensidade de Consumo kWh - 2024",
             tipo: "parquet",
             url: "data/consumo/postes_media.parquet",
             visible: false,
             menuVisible: true,
-            ordem: [40]
+            ordem: [900]
         },
         {
             id: "calor_alta",
             label: "Intensidade - Alta Tensão",
-            group: "Intensidade de Consumo kWh (2024)",
+            group: "Intensidade de Consumo kWh - 2024",
             tipo: "parquet",
             url: "data/consumo/postes_alta.parquet",
             visible: false,
             menuVisible: true,
-            ordem: [40]
+            ordem: [900]
         }
     );
 }
@@ -334,10 +334,10 @@ async function iniciarAtlas() {
             if (!idAtivado) return;
             const config = allLayers[idAtivado].config;
             
-            if (config.group === "Intensidade de Consumo kWh (2024)") {
+            if (config.group === "Intensidade de Consumo kWh - 2024") {
                 for (let id in allLayers) {
                     let outraCamada = allLayers[id];
-                    if (outraCamada.config.group === "Intensidade de Consumo kWh (2024)" && outraCamada.config.label !== e.name) {
+                    if (outraCamada.config.group === "Intensidade de Consumo kWh - 2024" && outraCamada.config.label !== e.name) {
                         if (map.hasLayer(outraCamada.layer)) map.removeLayer(outraCamada.layer);
                         let labels = document.querySelectorAll('.leaflet-control-layers-overlays label');
                         labels.forEach(label => {
